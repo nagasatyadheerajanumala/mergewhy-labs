@@ -1,3 +1,4 @@
+import { actionState, stepAction, decideAction } from "./actions.mjs";
 import {
   initialState,
   advance,
@@ -35,6 +36,13 @@ export function newRun(ownerId, id, question, options = {}) {
   const agent = options.agent || "research-scout";
   if (!AGENTS.some((a) => a.id === agent && a.status === "ready"))
     throw new ScoutError("This agent is not available yet.");
+  if (
+    agent === "action-review" &&
+    (options.parentId || options.attachments?.length)
+  )
+    throw new ScoutError(
+      "Action Review uses its private sandbox board, not research attachments or follow-ups.",
+    );
   let attachments;
   try {
     attachments = validateAttachments(options.attachments);
@@ -53,7 +61,10 @@ export function newRun(ownerId, id, question, options = {}) {
     status: "queued",
     createdAt: now,
     expiresAt: Math.floor((now + 7 * DAY) / 1000),
-    state: { ...initialState(question.trim()), background: { attachments } },
+    state:
+      agent === "action-review"
+        ? actionState()
+        : { ...initialState(question.trim()), background: { attachments } },
     events: [],
   };
 }
@@ -70,7 +81,8 @@ export function view(run) {
     parentId: run.parentId || null,
     attachments: run.state.background?.attachments || [],
     events: run.events,
-    report: publicReport(run.state),
+    report: run.agent === "action-review" ? null : publicReport(run.state),
+    ...(run.agent === "action-review" ? { review: run.state } : {}),
   };
 }
 export function summary(run) {
@@ -108,6 +120,8 @@ export async function stepRun({
     return { ownerId, id, done: true };
   const lease = await store.acquire(run);
   if (!lease) return { ownerId, id, done: false };
+  if (run.agent === "action-review")
+    return stepAction({ store, provider, run, lease, cap });
   const state = structuredClone(run.state),
     started = Date.now();
   let status = "running",
@@ -258,6 +272,25 @@ export function createAPI({
           return json(view(await store.get(ownerId, run.id)), 503);
         }
         return json(view(run), 201);
+      }
+      const action = path.match(
+        /^\/actions\/([a-f0-9-]{36})\/(approve|execute|reject|permission|edit)$/,
+      );
+      if (action && request.method === "POST") {
+        const run = await store.get(ownerId, action[1]);
+        if (!run || run.agent !== "action-review")
+          return json({ error: "Review not found." }, 404);
+        const raw = await request.text();
+        if (raw.length > 2000) throw new ScoutError("Request is too large.");
+        let body;
+        try {
+          body = JSON.parse(raw);
+        } catch {
+          throw new ScoutError("Send valid JSON.");
+        }
+        if (!body || typeof body !== "object")
+          throw new ScoutError("Send a review decision.");
+        return json(view(await decideAction(store, run, action[2], body)));
       }
       const thread = path.match(/^\/runs\/([a-f0-9-]{36})\/thread$/);
       if (thread && request.method === "GET") {

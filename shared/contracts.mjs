@@ -16,7 +16,7 @@ export const AGENTS = [
   {
     id: "action-review",
     name: "Action Review",
-    status: "planned",
+    status: "ready",
     architecture: "Propose · approve · execute",
     description: "Inspect an agent’s proposed actions before anything changes.",
   },

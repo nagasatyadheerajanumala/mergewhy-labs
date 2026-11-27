@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-27",
+  "environment": "https://labs.mergewhy.com",
+  "agent": "action-review",
+  "runId": "f2e647db-5f3c-491b-9200-dc33a6544525",
+  "status": "complete",
+  "modelCalls": 1,
+  "actionsExecuted": [
+    {
+      "taskId": "TASK-102",
+      "before": "in_progress",
+      "after": "done"
+    }
+  ],
+  "auditStages": [
+    "propose_changes",
+    "approve",
+    "permission",
+    "permission",
+    "approve",
+    "execute"
+  ],
+  "checks": {
+    "revocationClearsApproval": true,
+    "restoringPermissionRequiresFreshApproval": true,
+    "reloadPreservesBoardAndAudit": true,
+    "historyReopen": true,
+    "researchHistorySeparate": true,
+    "jsonExportParsed": true,
+    "localMobileWidth": 390,
+    "localMobileHorizontalOverflow": false
+  },
+  "limitations": [
+    "Private sandbox task statuses only",
+    "Single live model acceptance case",
+    "Owner is both approver and operator"
+  ]
+}

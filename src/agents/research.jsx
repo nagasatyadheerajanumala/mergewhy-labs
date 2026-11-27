@@ -45,7 +45,7 @@ export function Status({ status }) {
         ? "Complete"
         : status === "cancelled"
           ? "Stopped"
-          : status}
+          : status.replaceAll("_", " ")}
     </span>
   );
 }

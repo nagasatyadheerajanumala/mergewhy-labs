@@ -4,7 +4,7 @@ An open agent engineering lab: run a real task, inspect the evidence, and build 
 
 **Status:** live at [labs.mergewhy.com](https://labs.mergewhy.com), with AWS background execution and production Clerk sign-in. A live Research Scout acceptance run completed two search rounds, read six sources, and produced four supported claims plus one explicitly unverified claim. The shared $5/day allowance is enabled; the previous Cloudflare paid endpoint is paused with its usage preserved. See the [validation record](docs/validation.md).
 
-Research Scout has a dedicated evidence workspace: findings, a source library, expandable tool inputs/outputs, follow-up turns, attachments and per-user history. Retrieval Lab and Action Review have different, clearly labeled interface plans; their agents are not implemented yet.
+Research Scout has a dedicated evidence workspace: findings, a source library, expandable tool inputs/outputs, follow-up turns, attachments and per-user history. Action Review has a dedicated proposal/diff workspace, separate approval and execution, private sandbox task boards, permission/staleness checks and an exportable audit trail. Retrieval Lab remains a clearly labeled interface plan.
 
 ## Run locally
 

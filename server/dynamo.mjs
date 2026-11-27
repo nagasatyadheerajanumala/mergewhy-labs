@@ -56,6 +56,15 @@ export class DynamoStore {
       .sort((a, b) => b.createdAt - a.createdAt);
   }
 
+  async compareAndSwap(before, after) {
+    try {
+      await this.db.send(new PutCommand({TableName:this.runs,Item:after,
+        ConditionExpression:"version=:version AND #s=:status AND expiresAt>:now",
+        ExpressionAttributeNames:{"#s":"status"},
+        ExpressionAttributeValues:{":version":before.version,":status":before.status,":now":Math.floor(Date.now()/1000)}}));
+      return true;
+    } catch(e) {if(e.name==="ConditionalCheckFailedException") return false;throw e;}
+  }
   async create(run) {
     try {
       await this.db.send(

@@ -1,3 +1,4 @@
+import { ActionReview } from "./agents/action-review.jsx";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Search,
@@ -165,6 +166,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
       generation.current++;
     };
   }, [auth.userId, auth.isSignedIn, agentId, api]);
+  const renderedGeneration = generation.current;
   const running = runs.filter(active);
   useEffect(() => {
     if (!running.length) return;
@@ -317,7 +319,11 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
     <section
       className={
         "agent-workspace " +
-        (agent.status !== "ready" ? "planned-workspace" : "")
+        (agent.status !== "ready"
+          ? "planned-workspace"
+          : agentId === "action-review"
+            ? "action-mode"
+            : "")
       }
       aria-label="Agent workspace"
     >
@@ -344,6 +350,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           id="agent-select"
           value={agentId}
           onChange={(e) => {
+            fresh();
             setAgentId(e.target.value);
             window.history.replaceState(null, "", `#agent/${e.target.value}`);
             setSearch("");
@@ -362,10 +369,13 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           onClick={fresh}
           disabled={agent.status !== "ready" || busy}
         >
-          <Plus size={17} /> New conversation
+          <Plus size={17} />{" "}
+          {agentId === "action-review" ? "New review" : "New conversation"}
         </button>
         <div className="history-heading">
-          <span>CONVERSATIONS</span>
+          <span>
+            {agentId === "action-review" ? "REVIEWS" : "CONVERSATIONS"}
+          </span>
           <span>{grouped.length}</span>
         </div>
         <label className="history-search">
@@ -386,6 +396,15 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           <option value="all">All statuses</option>
           <option value="complete">Complete</option>
           <option value="running">Running</option>
+          {agentId === "action-review" && (
+            <>
+              <option value="awaiting_approval">Awaiting approval</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="stale">Stale</option>
+              <option value="no_changes">No changes</option>
+            </>
+          )}
           <option value="queued">Queued</option>
           <option value="failed">Failed</option>
           <option value="cancelled">Stopped</option>
@@ -412,7 +431,12 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
                 <span>
                   <Status status={c.status} />
                   <small>
-                    {c.count} {c.count === 1 ? "turn" : "turns"}
+                    {c.count}{" "}
+                    {agentId === "action-review"
+                      ? "review"
+                      : c.count === 1
+                        ? "turn"
+                        : "turns"}
                   </small>
                 </span>
                 <small>{date(c.last)}</small>
@@ -451,6 +475,36 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
               window.history.replaceState(null, "", "#agent/research-scout");
             }}
           />
+        ) : agentId === "action-review" ? (
+          <>
+            {error && (
+              <p role="alert" className="notice error">
+                {error}
+              </p>
+            )}
+            {loading ? (
+              <p role="status">Loading review…</p>
+            ) : (
+              <ActionReview
+                key={runs[0]?.id || "new"}
+                run={runs[0]}
+                api={api}
+                auth={auth}
+                account={account}
+                onChange={(r) => {
+                  if (renderedGeneration !== generation.current) return;
+                  setRuns([r]);
+                  refreshHistory().catch((e) => setError(e.message));
+                }}
+                onCreated={(r) => {
+                  if (renderedGeneration !== generation.current) return;
+                  setRuns([r]);
+                  historyReplace(r.id);
+                  refreshHistory().catch((e) => setError(e.message));
+                }}
+              />
+            )}
+          </>
         ) : (
           <>
             {loading ? (
@@ -635,8 +689,15 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           </>
         )}
       </div>
-      {agent.status === "ready" && (
-        <aside className="turn-navigation" aria-label="Chat turn navigator">
+      {agentId === "research-scout" && (
+        <aside
+          className="turn-navigation"
+          aria-label={
+            agentId === "action-review"
+              ? "Review navigator"
+              : "Chat turn navigator"
+          }
+        >
           <span className="field-label">IN THIS CHAT</span>
           {runs.length ? (
             runs.map((r, i) => (

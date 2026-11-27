@@ -253,7 +253,7 @@ function Lab({
                     <div className="agent-icon">
                       <GitBranch />
                     </div>
-                    <span className="pill muted">Next experiment</span>
+                    <span className="pill">Live beta</span>
                   </div>
                   <div className="card-type">Tool use / human judgment</div>
                   <h3>Action Review</h3>
@@ -271,7 +271,7 @@ function Lab({
                     className="card-link"
                     onClick={() => openLab("action-review")}
                   >
-                    Preview the workspace plan <ChevronRight size={18} />
+                    Open Action Review <ChevronRight size={18} />
                   </button>
                 </article>
               </div>

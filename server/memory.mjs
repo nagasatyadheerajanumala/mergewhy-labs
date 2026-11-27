@@ -15,6 +15,12 @@ export class MemoryStore {
       .sort((a, b) => b.createdAt - a.createdAt)
       .map((r) => structuredClone(r));
   }
+  async compareAndSwap(before, after) {
+    const current = this.runs.get(before.ownerId+":"+before.id);
+    if (!current || current.expiresAt <= Date.now()/1000 || current.version !== before.version || current.status !== before.status) return false;
+    this.runs.set(before.ownerId+":"+before.id,structuredClone(after));
+    return true;
+  }
   async create(run) {
     if (this.runs.has(run.ownerId + ":" + run.id)) return false;
     const key = run.ownerId + ":" + dayKey();

@@ -85,6 +85,18 @@ export const objectSchema = (properties) => ({
 const string = { type: "string", maxLength: 600 };
 const array = (items, maxItems = 5) => ({ type: "array", items, maxItems });
 export const schemas = {
+  action_plan: objectSchema({
+    summary: { type: "string", maxLength: 600 },
+    actions: {
+      type: "array",
+      maxItems: 3,
+      items: objectSchema({
+        taskId: { type: "string", enum: ["TASK-101", "TASK-102", "TASK-103"] },
+        status: { type: "string", enum: ["open", "in_progress", "done"] },
+        reason: { type: "string", maxLength: 600 },
+      }),
+    },
+  }),
   plan: objectSchema({
     subquestions: array({ ...string, maxLength: 500 }, 4),
     query: { ...string, maxLength: 500 },

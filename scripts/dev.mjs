@@ -6,55 +6,68 @@ const store = new MemoryStore();
 const fixtureProvider = {
   async complete(stage, _, data) {
     const result =
-      stage === "plan"
+      stage === "action_plan"
         ? {
-            subquestions: ["When is exact matching useful?"],
-            query: "hybrid search tradeoffs",
+            summary:
+              "Close the shipped sign-in fix; leave unfinished tasks unchanged.",
+            actions: [
+              {
+                taskId: "TASK-102",
+                status: "done",
+                reason: "The fix shipped and QA confirmed it works.",
+              },
+            ],
           }
-        : stage === "search"
+        : stage === "plan"
           ? {
-              queries: [data.query],
-              sources: [
-                {
-                  url: "https://example.com/fixture-" + data.query.length,
-                  title: "Local fixture: retrieval guide",
-                },
-              ],
+              subquestions: ["When is exact matching useful?"],
+              query: "hybrid search tradeoffs",
             }
-          : stage === "draft"
+          : stage === "search"
             ? {
-                claims: [
+                queries: [data.query],
+                sources: [
                   {
-                    claim:
-                      "Hybrid retrieval combines lexical and semantic signals.",
-                    passage_ids: [data.sources[0].passages[0].id],
+                    url: "https://example.com/fixture-" + data.query.length,
+                    title: "Local fixture: retrieval guide",
                   },
                 ],
-                gaps: ["This is a fixture, not a live search result."],
               }
-            : stage === "verify"
+            : stage === "draft"
               ? {
-                  verdicts: [
+                  claims: [
                     {
-                      claim_id: "C1",
-                      verdict: "supported",
-                      reason: "The fixture explicitly describes both signals.",
-                      evidence: [
-                        {
-                          passage_id: data.sources[0].passages[0].id,
-                          quote:
-                            "Hybrid retrieval combines lexical and semantic signals.",
-                        },
-                      ],
+                      claim:
+                        "Hybrid retrieval combines lexical and semantic signals.",
+                      passage_ids: [data.sources[0].passages[0].id],
                     },
                   ],
+                  gaps: ["This is a fixture, not a live search result."],
                 }
-              : {
-                  query: "hybrid search limitations exact identifiers",
-                  gaps: [
-                    "Check performance against your own labeled questions.",
-                  ],
-                };
+              : stage === "verify"
+                ? {
+                    verdicts: [
+                      {
+                        claim_id: "C1",
+                        verdict: "supported",
+                        reason:
+                          "The fixture explicitly describes both signals.",
+                        evidence: [
+                          {
+                            passage_id: data.sources[0].passages[0].id,
+                            quote:
+                              "Hybrid retrieval combines lexical and semantic signals.",
+                          },
+                        ],
+                      },
+                    ],
+                  }
+                : {
+                    query: "hybrid search limitations exact identifiers",
+                    gaps: [
+                      "Check performance against your own labeled questions.",
+                    ],
+                  };
     return {
       data: result,
       usage: {
