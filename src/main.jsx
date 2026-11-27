@@ -55,7 +55,7 @@ function Lab({
     <>
       {local && (
         <div className="dev-banner">
-          Local fixture preview · simulated research · no API charges · sign-in
+          Local fixture preview · simulated model outputs · no API charges · sign-in
           is not being tested
         </div>
       )}
@@ -228,7 +228,7 @@ function Lab({
                     <div className="agent-icon">
                       <Layers />
                     </div>
-                    <span className="pill muted">Next experiment</span>
+                    <span className="pill">Live beta</span>
                   </div>
                   <div className="card-type">Retrieval / comparison</div>
                   <h3>Retrieval Lab</h3>
@@ -245,7 +245,7 @@ function Lab({
                     className="card-link"
                     onClick={() => openLab("retrieval-lab")}
                   >
-                    Preview the workspace plan <ChevronRight size={18} />
+                    Open Retrieval Lab <ChevronRight size={18} />
                   </button>
                 </article>
                 <article className="agent-card">

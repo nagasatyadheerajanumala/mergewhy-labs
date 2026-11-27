@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-27",
+  "environment": "https://labs.mergewhy.com",
+  "agent": "retrieval-lab",
+  "runId": "635c90f1-bd53-40a5-8872-ab741baf6cc9",
+  "status": "complete",
+  "embeddingModel": "text-embedding-3-small",
+  "embeddingDimensions": 256,
+  "embeddingCalls": 1,
+  "documents": 6,
+  "queries": 4,
+  "labeledQueries": 3,
+  "topK": 3,
+  "vectorWeight": 0.5,
+  "metrics": {
+    "hybrid": {
+      "mrr": 0.8333333333333334,
+      "precision": 0.3333333333333333,
+      "recall": 1
+    },
+    "keyword": {
+      "mrr": 0.7777777777777778,
+      "precision": 0.3333333333333333,
+      "recall": 1
+    },
+    "vector": {
+      "mrr": 0.8333333333333334,
+      "precision": 0.3333333333333333,
+      "recall": 1
+    }
+  },
+  "usage": {
+    "estimatedCostMicroUsd": 5,
+    "total_tokens": 213
+  },
+  "checks": {
+    "productionClerk": true,
+    "reload": true,
+    "reopenFromHistory": true,
+    "jsonExportParsed": true,
+    "unlabeledMetricsNull": true,
+    "localCopyAndCompare": true,
+    "localIncompatibleComparisonWarning": true,
+    "localImportExportRoundTrip": true,
+    "localEmptyKeywordResults": true,
+    "localMobileWidth": 390,
+    "localMobileOverflow": false
+  },
+  "limits": [
+    "Synthetic corpus; one live acceptance experiment, not a benchmark",
+    "Copy/comparison/import branches tested with local fixture embeddings",
+    "Private seven-day retention",
+    "No generated answers, live web search, automatic chunking or vector database"
+  ]
+}

@@ -4,6 +4,31 @@ import { createAPI, stepRun } from "../server/core.mjs";
 import { MemoryStore } from "../server/memory.mjs";
 const store = new MemoryStore();
 const fixtureProvider = {
+  async embed(input) {
+    // Deliberately synthetic local vectors, never imported into production.
+    const vectors = input.map((text, i) => {
+      const v = Array(256).fill(0);
+      const match = text
+        .match(
+          /E104|password|secret|invoices|spreadsheet|429|teammate|payment/i,
+        )?.[0]
+        ?.toLowerCase();
+      const idx =
+        {
+          e104: 0,
+          password: 1,
+          secret: 1,
+          invoices: 2,
+          spreadsheet: 2,
+          429: 3,
+          teammate: 4,
+          payment: 5,
+        }[match] ?? i;
+      v[idx] = 1;
+      return v;
+    });
+    return { vectors, cost: 20, usage: { total_tokens: 1000 } };
+  },
   async complete(stage, _, data) {
     const result =
       stage === "action_plan"

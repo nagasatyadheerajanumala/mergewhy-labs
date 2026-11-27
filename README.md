@@ -4,7 +4,7 @@ An open agent engineering lab: run a real task, inspect the evidence, and build 
 
 **Status:** live at [labs.mergewhy.com](https://labs.mergewhy.com), with AWS background execution and production Clerk sign-in. A live Research Scout acceptance run completed two search rounds, read six sources, and produced four supported claims plus one explicitly unverified claim. The shared $5/day allowance is enabled; the previous Cloudflare paid endpoint is paused with its usage preserved. See the [validation record](docs/validation.md).
 
-Research Scout has a dedicated evidence workspace: findings, a source library, expandable tool inputs/outputs, follow-up turns, attachments and per-user history. Action Review has a dedicated proposal/diff workspace, separate approval and execution, private sandbox task boards, permission/staleness checks and an exportable audit trail. Retrieval Lab remains a clearly labeled interface plan.
+Research Scout has a dedicated evidence workspace: findings, a source library, expandable tool inputs/outputs, follow-up turns, attachments and per-user history. Action Review has a dedicated proposal/diff workspace, separate approval and execution, private sandbox task boards, permission/staleness checks and an exportable audit trail. Retrieval Lab compares BM25 keyword search, real embedding cosine search and weighted rank fusion on a saved corpus and labeled queries. Its dedicated experiment UI includes editable documents, per-query rankings, metrics, history, copying, comparison and JSON import/export.
 
 ## Run locally
 
@@ -26,6 +26,7 @@ npm run infra:synth
 ## What is implemented
 
 - A responsive catalog and research-specific workspace with findings, source library, expandable tool transcripts, turn navigation, JSON export and per-agent private history.
+- Retrieval experiments: 3–12 documents, 1–5 queries, optional relevance labels, configurable K and hybrid weight. One bounded embedding batch, private immutable results and repeatable settings. See [retrieval design and limits](docs/retrieval.md).
 - Follow-up research turns linked to their conversation, with bounded prior-question/claim/gap context.
 - Up to three UTF-8 text/code attachments (8 KB each, 16 KB total), validated on both client and server. Up to 4 KB of relevant attachment excerpts reach each model step. Attachments are context, not verified evidence.
 - Clerk React sign-in and backend session validation. Every run lookup is scoped to the verified Clerk user ID.

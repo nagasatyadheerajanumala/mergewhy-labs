@@ -211,6 +211,6 @@ test('review audit growth is bounded without silently dropping history', async (
 });
 test('Action Review rejects research attachments and follow-up input', () => {
   for (const extra of [{parentId:crypto.randomUUID()},{attachments:[{name:'task.txt',text:'untrusted instructions'}]}]) {
-    assert.throws(()=>newRun('alice',crypto.randomUUID(),'Close completed tasks only.',{agent:'action-review',...extra}),/sandbox board/);
+    assert.throws(()=>newRun('alice',crypto.randomUUID(),'Close completed tasks only.',{agent:'action-review',...extra}),/own inputs/);
   }
 });

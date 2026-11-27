@@ -1,3 +1,4 @@
+import { RetrievalLab } from "./agents/retrieval.jsx";
 import { ActionReview } from "./agents/action-review.jsx";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
@@ -38,6 +39,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
     const id = location.hash.match(/^#agent\/([a-z-]+)/)?.[1];
     return AGENTS.some((a) => a.id === id) ? id : "research-scout";
   });
+  const [retrievalDraft, setRetrievalDraft] = useState(null);
   const [history, setHistory] = useState([]),
     [runs, setRuns] = useState([]),
     [question, setQuestion] = useState("");
@@ -56,6 +58,18 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
     pending = useRef(null),
     fileInput = useRef(),
     composer = useRef();
+  const historyNoun =
+    agentId === "retrieval-lab"
+      ? "experiments"
+      : agentId === "action-review"
+        ? "reviews"
+        : "conversations";
+  const scrollToWorkbench = () =>
+    requestAnimationFrame(() =>
+      document
+        .querySelector(".workspace-title")
+        ?.scrollIntoView({ block: "start", behavior: "smooth" }),
+    );
   const agent = AGENTS.find((a) => a.id === agentId) || AGENTS[0];
   const api = useCallback(
     async (path, method = "GET", body) => {
@@ -94,6 +108,8 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
       const data = await api(`/runs/${id}/thread`);
       if (epoch !== generation.current) return;
       setRuns(data.runs);
+      scrollToWorkbench();
+      setRetrievalDraft(null);
       setQuestion("");
       setFiles([]);
       setSelectedTurn(id);
@@ -116,6 +132,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
   function fresh() {
     generation.current++;
     setRuns([]);
+    setRetrievalDraft(null);
     setQuestion("");
     setFiles([]);
     setError("");
@@ -143,6 +160,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
   useEffect(() => {
     generation.current++;
     setRuns([]);
+    setRetrievalDraft(null);
     setHistory([]);
     setFiles([]);
     setQuestion("");
@@ -323,7 +341,9 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           ? "planned-workspace"
           : agentId === "action-review"
             ? "action-mode"
-            : "")
+            : agentId === "retrieval-lab"
+              ? "retrieval-mode"
+              : "")
       }
       aria-label="Agent workspace"
     >
@@ -370,25 +390,33 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           disabled={agent.status !== "ready" || busy}
         >
           <Plus size={17} />{" "}
-          {agentId === "action-review" ? "New review" : "New conversation"}
+          {agentId === "action-review"
+            ? "New review"
+            : agentId === "retrieval-lab"
+              ? "New experiment"
+              : "New conversation"}
         </button>
         <div className="history-heading">
           <span>
-            {agentId === "action-review" ? "REVIEWS" : "CONVERSATIONS"}
+            {agentId === "action-review"
+              ? "REVIEWS"
+              : agentId === "retrieval-lab"
+                ? "EXPERIMENTS"
+                : "CONVERSATIONS"}
           </span>
           <span>{grouped.length}</span>
         </div>
         <label className="history-search">
           <Search size={15} />
           <input
-            aria-label="Search conversations"
+            aria-label={"Search " + historyNoun}
             placeholder="Search your history"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
         <select
-          aria-label="Filter conversations by status"
+          aria-label={"Filter " + historyNoun + " by status"}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="status-filter"
@@ -434,9 +462,11 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
                     {c.count}{" "}
                     {agentId === "action-review"
                       ? "review"
-                      : c.count === 1
-                        ? "turn"
-                        : "turns"}
+                      : agentId === "retrieval-lab"
+                        ? "experiment"
+                        : c.count === 1
+                          ? "turn"
+                          : "turns"}
                   </small>
                 </span>
                 <small>{date(c.last)}</small>
@@ -445,13 +475,13 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           ) : (
             <p>
               {search
-                ? "No matching conversations."
-                : "No conversations for this agent yet."}
+                ? `No matching ${historyNoun}.`
+                : `No ${historyNoun} for this agent yet.`}
             </p>
           )}
         </div>
         <p className="sidebar-retention">
-          Saved to your account for 7 days. Export a turn to keep a copy.
+          Saved to your account for 7 days. Export to keep a copy.
         </p>
       </aside>
       <div className="workspace-main">
@@ -475,6 +505,39 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
               window.history.replaceState(null, "", "#agent/research-scout");
             }}
           />
+        ) : agentId === "retrieval-lab" ? (
+          <>
+            {error && (
+              <p role="alert" className="notice error">
+                {error}
+              </p>
+            )}
+            {loading ? (
+              <p role="status">Loading experiment…</p>
+            ) : (
+              <RetrievalLab
+                key={runs[0]?.id || retrievalDraft?.key || "new"}
+                run={runs[0]}
+                api={api}
+                auth={auth}
+                account={account}
+                history={history}
+                draft={retrievalDraft}
+                onFork={(draft) => {
+                  fresh();
+                  setRetrievalDraft({ ...draft, key: crypto.randomUUID() });
+                  scrollToWorkbench();
+                }}
+                onCreated={(r) => {
+                  if (renderedGeneration !== generation.current) return;
+                  setRuns([r]);
+                  historyReplace(r.id);
+                  scrollToWorkbench();
+                  refreshHistory().catch((e) => setError(e.message));
+                }}
+              />
+            )}
+          </>
         ) : agentId === "action-review" ? (
           <>
             {error && (
@@ -500,6 +563,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
                   if (renderedGeneration !== generation.current) return;
                   setRuns([r]);
                   historyReplace(r.id);
+                  scrollToWorkbench();
                   refreshHistory().catch((e) => setError(e.message));
                 }}
               />

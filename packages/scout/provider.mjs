@@ -1,4 +1,8 @@
 import {
+  EMBEDDING_MODEL,
+  EMBEDDING_DIMENSIONS,
+} from "../../shared/retrieval.mjs";
+import {
   ScoutError,
   MODEL,
   MAX_OUTPUT_TOKENS,
@@ -71,6 +75,88 @@ export class OpenAIProvider {
   constructor(key, request = fetch) {
     this.key = key;
     this.request = (...args) => request(...args);
+  }
+  async embed(input) {
+    if (
+      !Array.isArray(input) ||
+      input.length < 4 ||
+      input.length > 17 ||
+      input.some(
+        (s) =>
+          typeof s !== "string" ||
+          !s.trim() ||
+          new TextEncoder().encode(s).length > 1800,
+      ) ||
+      input.reduce((n, s) => n + new TextEncoder().encode(s).length, 0) > 13500
+    )
+      throw new ScoutError("Embedding input exceeds the experiment limits.");
+    let response;
+    try {
+      response = await this.request("https://api.openai.com/v1/embeddings", {
+        method: "POST",
+        redirect: "manual",
+        headers: {
+          Authorization: `Bearer ${this.key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: EMBEDDING_MODEL,
+          input,
+          dimensions: EMBEDDING_DIMENSIONS,
+          encoding_format: "float",
+        }),
+        signal: AbortSignal.timeout(60000),
+      });
+    } catch {
+      throw new ScoutError(
+        "The embedding request was interrupted. It was not retried automatically.",
+        502,
+      );
+    }
+    if (!response.ok)
+      throw new ScoutError(
+        "The embedding service could not complete this experiment. No automatic retry was attempted.",
+        502,
+      );
+    let raw;
+    try {
+      raw = JSON.parse(await limitedBody(response, 1_000_000));
+    } catch {
+      throw new ScoutError("The embedding response was unreadable.", 502);
+    }
+    if (
+      raw.model !== EMBEDDING_MODEL ||
+      !Array.isArray(raw.data) ||
+      raw.data.length !== input.length ||
+      !Number.isSafeInteger(raw.usage?.total_tokens) ||
+      raw.usage.total_tokens < 1 ||
+      raw.usage.total_tokens > 20000
+    )
+      throw new ScoutError(
+        "The embedding response had invalid model, usage or item counts.",
+        502,
+      );
+    const vectors = Array(input.length),
+      seen = new Set();
+    for (const row of raw.data) {
+      if (
+        !Number.isInteger(row.index) ||
+        row.index < 0 ||
+        row.index >= input.length ||
+        seen.has(row.index)
+      )
+        throw new ScoutError(
+          "The embedding response had invalid indexes.",
+          502,
+        );
+      seen.add(row.index);
+      vectors[row.index] = row.embedding;
+    }
+    return {
+      vectors,
+      usage: { total_tokens: raw.usage.total_tokens },
+      cost: Math.ceil(raw.usage.total_tokens * 0.02),
+    };
   }
   async complete(stage, instructions, data) {
     const input = JSON.stringify(data);

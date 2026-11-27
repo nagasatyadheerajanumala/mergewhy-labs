@@ -1,3 +1,4 @@
+import { retrievalState, stepRetrieval } from "./retrieval.mjs";
 import { actionState, stepAction, decideAction } from "./actions.mjs";
 import {
   initialState,
@@ -37,11 +38,11 @@ export function newRun(ownerId, id, question, options = {}) {
   if (!AGENTS.some((a) => a.id === agent && a.status === "ready"))
     throw new ScoutError("This agent is not available yet.");
   if (
-    agent === "action-review" &&
+    ["action-review", "retrieval-lab"].includes(agent) &&
     (options.parentId || options.attachments?.length)
   )
     throw new ScoutError(
-      "Action Review uses its private sandbox board, not research attachments or follow-ups.",
+      "This agent uses its own inputs, not research attachments or follow-ups.",
     );
   let attachments;
   try {
@@ -64,7 +65,9 @@ export function newRun(ownerId, id, question, options = {}) {
     state:
       agent === "action-review"
         ? actionState()
-        : { ...initialState(question.trim()), background: { attachments } },
+        : agent === "retrieval-lab"
+          ? retrievalState(options.experiment)
+          : { ...initialState(question.trim()), background: { attachments } },
     events: [],
   };
 }
@@ -81,7 +84,8 @@ export function view(run) {
     parentId: run.parentId || null,
     attachments: run.state.background?.attachments || [],
     events: run.events,
-    report: run.agent === "action-review" ? null : publicReport(run.state),
+    report: run.agent === "research-scout" ? publicReport(run.state) : null,
+    ...(run.agent === "retrieval-lab" ? { retrieval: run.state } : {}),
     ...(run.agent === "action-review" ? { review: run.state } : {}),
   };
 }
@@ -102,6 +106,7 @@ function sameRequest(a, b) {
   return (
     a.question === b.question &&
     a.agent === b.agent &&
+    JSON.stringify(a.state.experiment) === JSON.stringify(b.state.experiment) &&
     (a.parentId || null) === b.parentId &&
     JSON.stringify(a.state.background?.attachments || []) ===
       JSON.stringify(b.state.background.attachments)
@@ -122,6 +127,8 @@ export async function stepRun({
   if (!lease) return { ownerId, id, done: false };
   if (run.agent === "action-review")
     return stepAction({ store, provider, run, lease, cap });
+  if (run.agent === "retrieval-lab")
+    return stepRetrieval({ store, provider, run, lease, cap });
   const state = structuredClone(run.state),
     started = Date.now();
   let status = "running",

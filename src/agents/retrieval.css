@@ -1,0 +1,344 @@
+.retrieval-workspace {
+  min-width: 0;
+}
+.retrieval-intro {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 24px;
+  background: #e9ede2;
+  border-left: 3px solid #425f4d;
+  margin-bottom: 24px;
+}
+.retrieval-intro svg {
+  flex-shrink: 0;
+}
+.retrieval-intro h2 {
+  font-family: var(--serif);
+  font-size: 30px;
+  margin: 0 0 8px;
+}
+.experiment-panel {
+  background: #fffef9;
+  border: 1px solid #d6dacd;
+  padding: 24px;
+  margin: 20px 0;
+  min-width: 0;
+}
+.experiment-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.experiment-panel h3 {
+  font-family: var(--serif);
+  font-size: 25px;
+  margin: 12px 0;
+}
+.experiment-panel p {
+  margin: 12px 0;
+  line-height: 1.65;
+}
+.experiment-form label,
+.experiment-controls label,
+.query-picker label,
+.reference-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.retrieval-workspace input:not([type="checkbox"]),
+.retrieval-workspace textarea,
+.retrieval-workspace select {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #bfc7b8;
+  background: white;
+  color: inherit;
+  border-radius: 5px;
+  padding: 11px;
+  font: inherit;
+  box-sizing: border-box;
+}
+.retrieval-workspace textarea {
+  resize: vertical;
+}
+.retrieval-workspace
+  :is(button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #5c7963;
+  outline-offset: 3px;
+}
+.experiment-toolbar {
+  display: flex;
+  gap: 15px;
+  align-items: flex-end;
+}
+.experiment-toolbar label {
+  flex: 1;
+}
+.document-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.document-editor {
+  padding: 16px;
+  border: 1px solid #d8ddd0;
+  background: #f7f8f1;
+}
+.document-editor > div,
+.query-editor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.document-editor label {
+  margin-top: 12px;
+}
+.icon-button {
+  display: inline-flex;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+}
+.query-editor {
+  border-bottom: 1px solid #d8ddd0;
+  padding: 18px 0;
+}
+.query-editor:last-of-type {
+  margin-bottom: 18px;
+}
+.query-editor-heading > label {
+  flex: 1;
+}
+.query-editor fieldset {
+  border: 0;
+  padding: 12px 0 6px;
+  margin: 0;
+}
+.query-editor legend {
+  font-size: 13px;
+  padding: 8px 0 0;
+}
+.query-editor label.relevance-checkbox {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  margin: 0 14px 5px 0;
+  font-weight: 400;
+  gap: 6px;
+}
+.relevance-checkbox input {
+  accent-color: #425f4d;
+  width: 17px;
+  height: 17px;
+}
+.query-editor small {
+  font-size: 12px;
+  color: #626b5d;
+}
+.experiment-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
+.experiment-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: start;
+}
+.experiment-heading h2 {
+  font-family: var(--serif);
+  font-size: 32px;
+  margin: 10px 0 16px;
+  overflow-wrap: anywhere;
+}
+.experiment-heading > div:last-child {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.retrieval-workspace .button {
+  gap: 8px;
+}
+.metric-table-wrap {
+  overflow: auto;
+}
+.metric-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 14px 0;
+  font-size: 14px;
+}
+.metric-table caption {
+  text-align: left;
+  font-size: 12px;
+  color: #626b5d;
+  padding-bottom: 10px;
+}
+.metric-table th,
+.metric-table td {
+  text-align: left;
+  padding: 14px 10px;
+  border-bottom: 1px solid #d8ddd0;
+}
+.metric-table thead {
+  background: #edf0e7;
+}
+.reference-selector {
+  margin-top: 22px;
+  max-width: 650px;
+}
+.reference-result {
+  border-left: 3px solid #526c56;
+  padding: 12px 18px;
+  margin-top: 18px;
+  background: #f0f2e9;
+}
+.reference-result ul {
+  padding-left: 20px;
+}
+.query-picker {
+  border-top: 3px solid #425f4d;
+}
+.ranking-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.ranking-lane {
+  min-width: 0;
+  border: 1px solid #d6dacd;
+  background: #fffef9;
+  padding: 20px;
+}
+.ranking-lane h3 {
+  font-family: var(--serif);
+  font-size: 24px;
+  margin: 12px 0;
+}
+.ranking-lane ol {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+}
+.ranking-lane li {
+  border-top: 1px solid #d6dacd;
+  padding: 18px 0;
+}
+.rank-heading {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.4;
+}
+.rank-number {
+  display: inline-grid;
+  place-items: center;
+  background: #e9ede2;
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 13px;
+}
+.rank-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 11px;
+  color: #646d60;
+}
+.rank-meta .relevant {
+  background: #e1edda;
+  color: #315637;
+  padding: 2px 6px;
+}
+.ranking-lane p {
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.ranking-lane details {
+  font-size: 13px;
+  margin-top: 12px;
+}
+.ranking-lane summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ranking-lane small,
+.ranking-metrics {
+  font-size: 12px;
+  color: #626b5d;
+}
+.retrieval-workspace pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.6;
+  background: #f0f2e9;
+  padding: 16px;
+  max-height: 420px;
+  overflow: auto;
+}
+.agent-workspace.retrieval-mode {
+  grid-template-columns: 245px minmax(0, 1fr);
+}
+@media (max-width: 1200px) {
+  .ranking-lanes {
+    grid-template-columns: 1fr;
+  }
+  .ranking-lane ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+@media (max-width: 900px) {
+  .agent-workspace.retrieval-mode {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .document-editor-grid,
+  .experiment-controls,
+  .ranking-lane ol {
+    grid-template-columns: 1fr;
+  }
+  .experiment-toolbar,
+  .experiment-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .experiment-panel,
+  .ranking-lane {
+    padding: 16px;
+  }
+  .retrieval-intro {
+    padding: 18px;
+  }
+  .retrieval-intro h2 {
+    font-size: 25px;
+  }
+  .experiment-heading h2 {
+    font-size: 28px;
+  }
+  .metric-table th,
+  .metric-table td {
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+  .experiment-heading .button {
+    width: 100%;
+  }
+}

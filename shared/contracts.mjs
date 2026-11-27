@@ -9,7 +9,7 @@ export const AGENTS = [
   {
     id: "retrieval-lab",
     name: "Retrieval Lab",
-    status: "planned",
+    status: "ready",
     architecture: "Retrieve · compare · evaluate",
     description: "Keyword, vector and hybrid retrieval on the same questions.",
   },
