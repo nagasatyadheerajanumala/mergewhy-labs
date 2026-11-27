@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-27",
+  "environment": "AWS production, mergewhy.com",
+  "kind": "single live acceptance case, not an accuracy benchmark",
+  "question": "When should a startup use hybrid search instead of vector-only search for a customer-support knowledge base? Consider exact product names, error codes, and paraphrased questions. Use official documentation, explain the tradeoffs, and identify where the evidence is inconclusive.",
+  "status": "complete",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "searchRounds": 2,
+  "sources": [
+    {
+      "title": "Hybrid Search Overview - Foundry IQ (Azure AI Search) | Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"
+    },
+    {
+      "title": "Create a Hybrid Query - Foundry IQ (Azure AI Search) | Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-how-to-query"
+    },
+    {
+      "title": "About hybrid search | Gemini Enterprise Agent Platform | Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/about-hybrid-search"
+    },
+    {
+      "title": "AI Search retrieval quality guide - Azure Databricks | Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/azure/databricks/vector-search/vector-search-retrieval-quality"
+    },
+    {
+      "title": "Best Practices for OpenSearch Hybrid Search | DigitalOcean Documentation",
+      "url": "https://docs.digitalocean.com/products/vector-databases/opensearch/concepts/hybrid-search/"
+    },
+    {
+      "title": "About hybrid search | Gemini Enterprise Agent Platform | Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/about-hybrid-search?hl=en"
+    }
+  ],
+  "verdictCounts": {
+    "supported": 4,
+    "insufficient": 1
+  },
+  "recordedSteps": 14,
+  "backgroundTabClosed": true,
+  "reopenedThroughClerkHistory": true,
+  "exportJSONVerified": true
+}

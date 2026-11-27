@@ -2,7 +2,9 @@
 
 An open agent engineering lab: run a real task, inspect the evidence, and build on the code.
 
-**Status:** the lab frontend, AWS infrastructure, custom-domain HTTPS, and production Clerk sign-in are deployed at [mergewhy.com](https://mergewhy.com). Paid research is disabled pending the OpenAI runtime key, shared allowance migration, and live acceptance. Research Scout is the first implemented agent; Retrieval Lab and Action Review remain future experiments. See the [validation record](docs/validation.md).
+**Status:** live at [labs.mergewhy.com](https://labs.mergewhy.com), with AWS background execution and production Clerk sign-in. A live Research Scout acceptance run completed two search rounds, read six sources, and produced four supported claims plus one explicitly unverified claim. The shared $5/day allowance is enabled; the previous Cloudflare paid endpoint is paused with its usage preserved. See the [validation record](docs/validation.md).
+
+Research Scout has a dedicated evidence workspace: findings, a source library, expandable tool inputs/outputs, follow-up turns, attachments and per-user history. Retrieval Lab and Action Review have different, clearly labeled interface plans; their agents are not implemented yet.
 
 ## Run locally
 
@@ -23,7 +25,9 @@ npm run infra:synth
 
 ## What is implemented
 
-- A responsive catalog, workbench, source/claim report, execution trail, export, and private history UI.
+- A responsive catalog and research-specific workspace with findings, source library, expandable tool transcripts, turn navigation, JSON export and per-agent private history.
+- Follow-up research turns linked to their conversation, with bounded prior-question/claim/gap context.
+- Up to three UTF-8 text/code attachments (8 KB each, 16 KB total), validated on both client and server. Up to 4 KB of relevant attachment excerpts reach each model step. Attachments are context, not verified evidence.
 - Clerk React sign-in and backend session validation. Every run lookup is scoped to the verified Clerk user ID.
 - A reusable research state machine: plan → search → read → draft → verify → follow up → report.
 - Search provenance from native source records/citation annotations. Model-generated links never establish provenance.
@@ -48,7 +52,7 @@ The CDK stack defaults to **paid execution disabled**. Configure and validate th
 
 ## Build another agent
 
-The `packages/scout` directory is a separately reusable research implementation, derived from revision `c9b673c` of the MIT-licensed [Research Scout](https://github.com/nagasatyadheerajanumala/research-scout). `server/core.mjs` adds owned runs, events, and execution limits. Add a versioned input contract, bounded runner, tool allowlist, evaluator, tests, and documentation before exposing another agent. Catalog entries alone are not working agents.
+The `packages/scout` directory is a separately reusable research implementation, derived from revision `c9b673c` of the MIT-licensed [Research Scout](https://github.com/nagasatyadheerajanumala/research-scout). `server/core.mjs` adds owned runs, events, and execution limits. Add a versioned input contract, bounded runner, tool allowlist, evaluator, tests, and documentation before exposing another agent. Each agent supplies its own task-specific workspace and artifacts through `src/agents/`; identity, per-agent history and the bounded run envelope are shared. Catalog entries and interface plans alone are not working agents.
 
 Clone this repository using GitHub's template action or normal Git. Use your own accounts and model credentials. This project does not execute arbitrary user-uploaded code.
 

@@ -4,6 +4,12 @@ import {
   publicReport,
 } from "../packages/scout/agent.mjs";
 import { RESERVE, ScoutError } from "../packages/scout/common.mjs";
+import {
+  AGENTS,
+  validateAttachments,
+  attachmentMetadata,
+} from "../shared/contracts.mjs";
+import { toolEvent } from "./transcript.mjs";
 export const DAY = 86400000;
 export const dayKey = (now = Date.now()) =>
   new Intl.DateTimeFormat("en-CA", {
@@ -12,7 +18,7 @@ export const dayKey = (now = Date.now()) =>
     month: "2-digit",
     day: "2-digit",
   }).format(now);
-export function newRun(ownerId, id, question) {
+export function newRun(ownerId, id, question, options = {}) {
   if (
     !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(
       id || "",
@@ -26,16 +32,28 @@ export function newRun(ownerId, id, question) {
   )
     throw new ScoutError("Ask a question between 12 and 800 characters.");
   const now = Date.now();
+  const agent = options.agent || "research-scout";
+  if (!AGENTS.some((a) => a.id === agent && a.status === "ready"))
+    throw new ScoutError("This agent is not available yet.");
+  let attachments;
+  try {
+    attachments = validateAttachments(options.attachments);
+  } catch (e) {
+    throw new ScoutError(e.message);
+  }
   return {
     ownerId,
     id,
     question: question.trim(),
-    agent: "research-scout",
+    agent,
+    conversationId: id,
+    parentId: options.parentId || null,
+    attachmentMetadata: attachmentMetadata(attachments),
     version: 0,
     status: "queued",
     createdAt: now,
     expiresAt: Math.floor((now + 7 * DAY) / 1000),
-    state: initialState(question.trim()),
+    state: { ...initialState(question.trim()), background: { attachments } },
     events: [],
   };
 }
@@ -48,9 +66,34 @@ export function view(run) {
     createdAt: run.createdAt,
     expiresAt: run.expiresAt,
     question: run.question,
+    conversationId: run.conversationId || run.id,
+    parentId: run.parentId || null,
+    attachments: run.state.background?.attachments || [],
     events: run.events,
     report: publicReport(run.state),
   };
+}
+export function summary(run) {
+  return {
+    id: run.id,
+    agent: run.agent,
+    status: run.status,
+    createdAt: run.createdAt,
+    expiresAt: run.expiresAt,
+    question: run.question,
+    conversationId: run.conversationId || run.id,
+    parentId: run.parentId || null,
+    attachments: run.attachmentMetadata || [],
+  };
+}
+function sameRequest(a, b) {
+  return (
+    a.question === b.question &&
+    a.agent === b.agent &&
+    (a.parentId || null) === b.parentId &&
+    JSON.stringify(a.state.background?.attachments || []) ===
+      JSON.stringify(b.state.background.attachments)
+  );
 }
 export async function stepRun({
   store,
@@ -102,8 +145,15 @@ export async function stepRun({
     state.errors.push({ stage: run.state.stage, message });
   }
   const event = {
+    ...toolEvent(run.state, state, status),
+    id: `${run.id}:${run.version}`,
     stage: run.state.stage,
-    status: status === "failed" ? "failed" : "complete",
+    status:
+      status === "failed" ||
+      (run.state.stage === "read" &&
+        state.errors.length > run.state.errors.length)
+        ? "failed"
+        : "complete",
     message,
     at: started,
     durationMs: Date.now() - started,
@@ -132,36 +182,66 @@ export function createAPI({
       if (path === "/config")
         return json({
           available: await configured(),
-          agents: ["research-scout"],
+          agents: AGENTS,
           dailyUserLimit: 5,
         });
       const ownerId = await authenticate(request);
       if (!ownerId) return json({ error: "Sign in to use the lab." }, 401);
-      if (path === "/runs" && request.method === "GET")
-        return json({ runs: (await store.list(ownerId)).map(view) });
+      if (path === "/runs" && request.method === "GET") {
+        const agent = url.searchParams.get("agent");
+        if (agent && !AGENTS.some((a) => a.id === agent))
+          throw new ScoutError("Unknown agent.");
+        return json({
+          runs: (await store.list(ownerId))
+            .filter((r) => !agent || r.agent === agent)
+            .map(summary),
+        });
+      }
       if (path === "/runs" && request.method === "POST") {
         if (!(await configured()))
           return json({ error: "Live runs are not configured yet." }, 503);
         const raw = await request.text();
-        if (raw.length > 4000) throw new ScoutError("Request is too large.");
+        if (new TextEncoder().encode(raw).length > 110000)
+          throw new ScoutError("Request is too large.");
         let body;
         try {
           body = JSON.parse(raw);
         } catch {
           throw new ScoutError("Send a valid JSON request.");
         }
-        const run = newRun(ownerId, body?.id, body?.question);
+        const run = newRun(ownerId, body?.id, body?.question, body || {});
         const existing = await store.get(ownerId, run.id);
         if (existing) {
-          if (existing.question !== run.question)
+          if (!sameRequest(existing, run))
             throw new ScoutError(
               "Run ID already used for a different question.",
             );
           return json(view(existing));
         }
+        if (run.parentId) {
+          if (typeof run.parentId !== "string" || run.parentId.length !== 36)
+            throw new ScoutError("Invalid parent run.");
+          const parent = await store.get(ownerId, run.parentId);
+          if (!parent || parent.agent !== run.agent)
+            throw new ScoutError("Previous turn not found.", 404);
+          if (["queued", "running"].includes(parent.status))
+            throw new ScoutError(
+              "Wait for the previous turn to finish or stop it first.",
+              409,
+            );
+          run.conversationId = parent.conversationId || parent.id;
+          run.state.background.previous_turn = {
+            question: parent.question,
+            claims: parent.state.claims.map(({ claim, verdict }) => ({
+              claim,
+              verdict,
+            })),
+            gaps: parent.state.gaps,
+          };
+        }
         if ((await store.create(run)) === false) {
           const saved = await store.get(ownerId, run.id);
-          if (!saved || saved.question !== run.question)
+          if (!saved || !sameRequest(saved, run))
             throw new ScoutError(
               "Run ID already used for a different question.",
             );
@@ -178,6 +258,23 @@ export function createAPI({
           return json(view(await store.get(ownerId, run.id)), 503);
         }
         return json(view(run), 201);
+      }
+      const thread = path.match(/^\/runs\/([a-f0-9-]{36})\/thread$/);
+      if (thread && request.method === "GET") {
+        const selected = await store.get(ownerId, thread[1]);
+        if (!selected) return json({ error: "Run not found." }, 404);
+        const conversationId = selected.conversationId || selected.id;
+        const related = (await store.list(ownerId)).filter(
+          (r) =>
+            r.agent === selected.agent &&
+            (r.conversationId || r.id) === conversationId,
+        );
+        const runs = (
+          await Promise.all(related.map((r) => store.get(ownerId, r.id)))
+        )
+          .filter(Boolean)
+          .sort((a, b) => a.createdAt - b.createdAt);
+        return json({ runs: runs.map(view) });
       }
       const match = path.match(/^\/runs\/([a-f0-9-]{36})(\/cancel)?$/);
       if (match) {

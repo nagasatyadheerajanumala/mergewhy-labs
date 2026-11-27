@@ -42,6 +42,17 @@ export class LabStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
     const domain = this.node.tryGetContext("domain");
+    // Keep the DNS zone separate from the hostnames served by this app.
+    // During migration, include legacy hosts until the product origin is ready.
+    const webDomains = domain
+      ? (this.node.tryGetContext("webDomains") || `${domain},www.${domain}`)
+          .split(",")
+          .map((host) => host.trim())
+      : [];
+    if (
+      webDomains.some((host) => host !== domain && !host.endsWith(`.${domain}`))
+    )
+      throw new Error("Lab hostnames must belong to the configured DNS zone");
     const certificateArn = this.node.tryGetContext("certificateArn");
     const zone = domain
       ? new cdk.aws_route53.PublicHostedZone(this, "DomainZone", {
@@ -58,7 +69,7 @@ export class LabStack extends cdk.Stack {
     const distribution = new cf.Distribution(this, "WebCDN", {
       ...(domain && certificateArn
         ? {
-            domainNames: [domain, "www." + domain],
+            domainNames: webDomains,
             certificate:
               cdk.aws_certificatemanager.Certificate.fromCertificateArn(
                 this,
@@ -85,10 +96,14 @@ export class LabStack extends cdk.Stack {
       ],
     });
     if (zone && certificateArn) {
-      for (const recordName of [domain, "www." + domain]) {
+      for (const recordName of webDomains) {
         new cdk.aws_route53.ARecord(
           this,
-          recordName === domain ? "Apex" : "WWW",
+          recordName === domain
+            ? "Apex"
+            : recordName === "www." + domain
+              ? "WWW"
+              : "LabHost",
           {
             zone,
             recordName,
@@ -97,6 +112,36 @@ export class LabStack extends cdk.Stack {
             ),
           },
         );
+      }
+    }
+    const productAlbDns = this.node.tryGetContext("productAlbDns");
+    const productAlbZone = this.node.tryGetContext("productAlbZone");
+    if (productAlbDns || productAlbZone) {
+      if (
+        !zone ||
+        !productAlbDns ||
+        !productAlbZone ||
+        webDomains.includes(domain) ||
+        webDomains.includes("www." + domain)
+      )
+        throw new Error(
+          "Product DNS requires an origin and zone, with root/www removed from lab hostnames",
+        );
+      for (const [id, name] of [
+        ["Apex", domain],
+        ["WWW", "www." + domain],
+      ]) {
+        new cdk.aws_route53.ARecord(this, id, {
+          zone,
+          recordName: name,
+          target: cdk.aws_route53.RecordTarget.fromAlias({
+            bind: () => ({
+              dnsName: productAlbDns,
+              hostedZoneId: productAlbZone,
+              evaluateTargetHealth: true,
+            }),
+          }),
+        });
       }
     }
     const runs = new ddb.Table(this, "Runs", {
@@ -126,8 +171,7 @@ export class LabStack extends cdk.Stack {
       },
     });
     const allowed = [
-      "https://mergewhy.com",
-      "https://www.mergewhy.com",
+      ...webDomains.map((host) => "https://" + host),
       "https://" + distribution.distributionDomainName,
     ];
     const live = this.node.tryGetContext("live") === "true";

@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-27",
+  "environment": "AWS production, labs.mergewhy.com",
+  "kind": "single live acceptance case, not an accuracy benchmark",
+  "attachment": "public retrieval test context, 0.3 KB",
+  "status": "complete",
+  "searchRounds": 2,
+  "sources": 5,
+  "verdictCounts": {
+    "supported": 2,
+    "insufficient": 3
+  },
+  "recordedSteps": 14,
+  "readFailures": 1,
+  "readFailureHandled": true,
+  "threadTurns": 2,
+  "clerkSessionPreservedAcrossSubdomain": true,
+  "historyPreserved": true,
+  "toolInputOutputExpanded": true,
+  "reloadRestoredBothTurns": true,
+  "exportDownloaded": true,
+  "exportJSONVerified": true
+}

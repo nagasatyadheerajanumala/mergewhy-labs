@@ -1,0 +1,11 @@
+{
+  "app": "node infra/app.mjs",
+  "context": {
+    "domain": "mergewhy.com",
+    "webDomains": "labs.mergewhy.com",
+    "productAlbDns": "MergeW-WebLB-M0mTuVerLYEX-232215050.us-east-2.elb.amazonaws.com",
+    "productAlbZone": "Z3AADJGX6KTTL2",
+    "certificateArn": "arn:aws:acm:us-east-1:052005814876:certificate/0f14c3e8-0021-446d-afdc-9a56fe92d0a9",
+    "live": "true"
+  }
+}

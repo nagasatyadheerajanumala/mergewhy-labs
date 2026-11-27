@@ -33,17 +33,29 @@ export class DynamoStore {
     return Item && Item.expiresAt > Date.now() / 1000 ? Item : null;
   }
   async list(ownerId) {
-    const { Items = [] } = await this.db.send(
-      new QueryCommand({
-        TableName: this.runs,
-        KeyConditionExpression: "ownerId=:owner",
-        ExpressionAttributeValues: { ":owner": ownerId },
-      }),
-    );
-    return Items.filter((r) => r.expiresAt > Date.now() / 1000)
-      .sort((a, b) => b.createdAt - a.createdAt)
-      .slice(0, 50);
+    const items = [];
+    let cursor;
+    do {
+      const page = await this.db.send(
+        new QueryCommand({
+          TableName: this.runs,
+          KeyConditionExpression: "ownerId=:owner",
+          ExpressionAttributeValues: { ":owner": ownerId },
+          ProjectionExpression:
+            "ownerId,id,#agent,question,#s,createdAt,expiresAt,conversationId,parentId,attachmentMetadata",
+          ExpressionAttributeNames: { "#s": "status", "#agent": "agent" },
+          ConsistentRead: true,
+          ExclusiveStartKey: cursor,
+        }),
+      );
+      items.push(...(page.Items || []));
+      cursor = page.LastEvaluatedKey;
+    } while (cursor);
+    return items
+      .filter((r) => r.expiresAt > Date.now() / 1000)
+      .sort((a, b) => b.createdAt - a.createdAt);
   }
+
   async create(run) {
     try {
       await this.db.send(

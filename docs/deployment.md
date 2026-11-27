@@ -1,6 +1,6 @@
 # AWS and Clerk deployment
 
-The AWS deployment uses a CloudFront preview hostname and the custom domain mergewhy.com. Dheeraj's personal portfolio remains on its current host. Keep paid execution disabled until authentication, runtime secrets, and the shared allowance migration are verified.
+The AWS deployment uses a CloudFront preview hostname and the lab hostname labs.mergewhy.com. Dheeraj's personal portfolio remains on its current host. The owner deployment is active; for a new deployment, keep paid execution disabled until authentication, runtime secrets, and the shared allowance migration are verified.
 
 ## Account setup
 
@@ -15,15 +15,17 @@ npm ci
 npm test
 npm run build
 npx cdk --app 'node infra/app.mjs' bootstrap --profile mergewhy-labs
-npx cdk --app 'node infra/app.mjs' diff --profile mergewhy-labs -c domain=mergewhy.com -c certificateArn="$CERTIFICATE_ARN"
-npx cdk --app 'node infra/app.mjs' deploy --profile mergewhy-labs -c domain=mergewhy.com -c certificateArn="$CERTIFICATE_ARN" --parameters BudgetEmail="$BUDGET_EMAIL" --outputs-file .local/aws-outputs.json
+npx cdk --app 'node infra/app.mjs' diff --profile mergewhy-labs -c domain=mergewhy.com -c webDomains=labs.mergewhy.com -c certificateArn="$CERTIFICATE_ARN"
+npx cdk --app 'node infra/app.mjs' deploy --profile mergewhy-labs -c domain=mergewhy.com -c webDomains=labs.mergewhy.com -c certificateArn="$CERTIFICATE_ARN" --parameters BudgetEmail="$BUDGET_EMAIL" --outputs-file .local/aws-outputs.json
 ```
 
-Set `CERTIFICATE_ARN` to the issued nonexportable ACM certificate in us-east-1. Keep both custom-domain context values on every subsequent deployment. The CDK-managed Route 53 zone is retained on stack removal; existing Clerk and ACM validation records must remain. Set `BUDGET_EMAIL` to the owner’s cost-alert email in your local shell before deployment. It is a masked CloudFormation parameter, not committed configuration. Review the diff before deployment. The stack provisions CloudFront, private S3, two on-demand DynamoDB tables, two bounded Lambda functions, HTTP API Gateway, a Standard Step Functions workflow, and an encrypted runtime secret. It retains data resources on stack removal. It creates no EC2 instance, VPC/NAT gateway, or provisioned database.
+Set `CERTIFICATE_ARN` to the issued nonexportable ACM certificate in us-east-1. Keep all custom-domain context values on every subsequent deployment. The CDK-managed Route 53 zone is retained on stack removal; existing Clerk and ACM validation records must remain. Set `BUDGET_EMAIL` to the owner’s cost-alert email in your local shell before deployment. It is a masked CloudFormation parameter, not committed configuration. Review the diff before deployment. The stack provisions CloudFront, private S3, two on-demand DynamoDB tables, two bounded Lambda functions, HTTP API Gateway, a Standard Step Functions workflow, and an encrypted runtime secret. It retains data resources on stack removal. It creates no EC2 instance, VPC/NAT gateway, or provisioned database.
 
-Paid runs remain disabled by default. Fill the runtime secret privately using the AWS console; retrieve its ARN from the stack outputs. Populate `OPENAI_API_KEY`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`. Secret values are not CloudFormation parameters.
+Paid runs remain disabled by default. Populate the runtime secret through an authenticated secrets-management channel; retrieve its ARN from the stack outputs. Populate `OPENAI_API_KEY`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`. Secret values are not CloudFormation parameters.
 
 Build the frontend with the public Clerk key and API URL, upload `dist/` to the output `WebBucket`, and invalidate `/index.html` on the output CloudFront distribution. Use immutable caching for hashed assets and short/no-cache HTML.
+
+Production activation on November 27, 2026 preserved the Cloudflare ledger and imported $1.431175 of prior usage before enabling AWS. Cloudflare paid execution remains paused. Subsequent production deploys must retain all domain context values **and `-c live=true`**; omitting the latter intentionally pauses model usage.
 
 ## Activate and validate
 
@@ -32,7 +34,7 @@ Build the frontend with the public Clerk key and API URL, upload `dist/` to the 
 3. Run CDK diff/deploy with `-c live=true` only after the single-ledger condition is met. This enables a $5/day application allowance.
 4. Run one bounded acceptance case through the deployed UI. Close/reopen the tab; confirm the background job, report, artifacts and ledger. Do not manually mark fixture results as live.
 5. Run cancellation, quota and isolation checks without extra paid calls where possible.
-6. Verify HTTPS and Clerk on mergewhy.com. A production Clerk key is restricted to its configured domain, so perform final authenticated acceptance there while model usage remains gated. Update portfolio links only after the live research run passes.
+6. Verify HTTPS and Clerk on labs.mergewhy.com. The production Clerk application is configured on the parent mergewhy.com domain and supports its subdomains; perform final authenticated acceptance on the lab hostname while model usage remains gated. Update portfolio links only after the live research run passes.
 
 ## Cost controls
 
@@ -43,3 +45,9 @@ HTTP API defaults to five requests/second with burst ten. The starter account pe
 ## Automation
 
 CI should run `npm ci`, `npm test`, `npm run build`, and `npm run infra:synth`. Production deployment should use a repository/environment-restricted GitHub OIDC role; configure it only after the destination AWS account is verified. Do not use long-lived AWS keys in workflows. A proposed workflow is in `docs/ci-workflow.yml`; it is not installed because the available GitHub owner token lacks workflow scope.
+
+## Original-product separation
+
+The checked-in `cdk.json` preserves the owner's domain, certificate, original-product origin and active-usage context for routine deployments. Review `npx cdk diff` before applying it. Forks must replace this deployment-specific context with their own resources and start with `live=false`; it is not a shared hosted service configuration.
+
+The root DNS zone remains in this stack. `webDomains` controls only the names served by the lab CloudFront distribution. During restoration, `labs.mergewhy.com,mergewhy.com,www.mergewhy.com` keeps old entry points available. Once the original product origin is healthy, set `webDomains=labs.mergewhy.com`, `productAlbDns` and `productAlbZone`. The same root/www record resources then change their alias target to the product load balancer; the zone remains managed here. Preserve the Clerk DNS records and both lab data tables. The original product uses its own application service and PostgreSQL database.
