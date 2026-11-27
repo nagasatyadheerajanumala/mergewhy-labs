@@ -41,7 +41,33 @@ export class LabStack extends cdk.Stack {
       versioned: true,
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
+    const domain = this.node.tryGetContext("domain");
+    const certificateArn = this.node.tryGetContext("certificateArn");
+    const zone = domain
+      ? new cdk.aws_route53.PublicHostedZone(this, "DomainZone", {
+          zoneName: domain,
+        })
+      : null;
+    if (zone) {
+      zone.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
+      new cdk.CfnOutput(this, "HostedZoneId", { value: zone.hostedZoneId });
+      new cdk.CfnOutput(this, "Nameservers", {
+        value: cdk.Fn.join(",", zone.hostedZoneNameServers),
+      });
+    }
     const distribution = new cf.Distribution(this, "WebCDN", {
+      ...(domain && certificateArn
+        ? {
+            domainNames: [domain, "www." + domain],
+            certificate:
+              cdk.aws_certificatemanager.Certificate.fromCertificateArn(
+                this,
+                "DomainCertificate",
+                certificateArn,
+              ),
+            minimumProtocolVersion: cf.SecurityPolicyProtocol.TLS_V1_2_2021,
+          }
+        : {}),
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(web),
         viewerProtocolPolicy: cf.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
@@ -58,6 +84,21 @@ export class LabStack extends cdk.Stack {
         },
       ],
     });
+    if (zone && certificateArn) {
+      for (const recordName of [domain, "www." + domain]) {
+        new cdk.aws_route53.ARecord(
+          this,
+          recordName === domain ? "Apex" : "WWW",
+          {
+            zone,
+            recordName,
+            target: cdk.aws_route53.RecordTarget.fromAlias(
+              new cdk.aws_route53_targets.CloudFrontTarget(distribution),
+            ),
+          },
+        );
+      }
+    }
     const runs = new ddb.Table(this, "Runs", {
       partitionKey: { name: "ownerId", type: ddb.AttributeType.STRING },
       sortKey: { name: "id", type: ddb.AttributeType.STRING },
@@ -105,7 +146,9 @@ export class LabStack extends cdk.Stack {
         code: lambda.Code.fromAsset(resolve(root, ".local/lambda", name)),
         timeout: cdk.Duration.seconds(110),
         memorySize: 256,
-        reservedConcurrentExecutions: 4,
+        // The starter account has ten total executions; AWS requires all ten
+        // to remain unreserved. API throttling and atomic paid-step budgets
+        // bound demand without requesting a larger account quota.
         environment: env,
         loggingFormat: lambda.LoggingFormat.JSON,
         logGroup: new logs.LogGroup(this, name + "Logs", {
@@ -180,7 +223,7 @@ export class LabStack extends cdk.Stack {
       type: "String",
       noEcho: true,
       description: "Owner email for monthly AWS cost alerts",
-      allowedPattern: "[^ @]+@[^ @]+\\.[^ @]+",
+      allowedPattern: "[^ @]+@[^ @]+[.][^ @]+",
     });
     new cdk.aws_budgets.CfnBudget(this, "MonthlyBudget", {
       budget: {
@@ -209,6 +252,10 @@ export class LabStack extends cdk.Stack {
 }
 const app = new cdk.App({ outdir: resolve(root, "cdk.out") });
 new LabStack(app, "MergeWhyLabs", {
-  env: { region: process.env.AWS_REGION || "us-east-1" },
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region:
+      process.env.AWS_REGION || process.env.CDK_DEFAULT_REGION || "us-east-2",
+  },
 });
 app.synth();

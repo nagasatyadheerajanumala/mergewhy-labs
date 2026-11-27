@@ -2,7 +2,7 @@
 
 An open agent engineering lab: run a real task, inspect the evidence, and build on the code.
 
-**Status:** first implementation, not yet deployed to AWS. Research Scout is the first agent. Retrieval Lab and Action Review are clearly marked future experiments. Clerk integration and AWS infrastructure are implemented; production accounts, live sign-in, domain cutover, and AWS end-to-end acceptance are still pending.
+**Status:** the lab frontend, AWS infrastructure, custom-domain HTTPS, and production Clerk sign-in are deployed at [mergewhy.com](https://mergewhy.com). Paid research is disabled pending the OpenAI runtime key, shared allowance migration, and live acceptance. Research Scout is the first implemented agent; Retrieval Lab and Action Review remain future experiments. See the [validation record](docs/validation.md).
 
 ## Run locally
 
@@ -40,7 +40,7 @@ See [deployment](docs/deployment.md), [architecture](docs/architecture.md), and 
 Frontend build variables:
 
 - `VITE_CLERK_PUBLISHABLE_KEY`: public Clerk key for the app/environment.
-- `VITE_API_URL`: API Gateway endpoint, no trailing slash.
+- `VITE_API_URL`: API Gateway endpoint followed by `/api`, no trailing slash.
 
 Production secrets live in AWS Secrets Manager: `OPENAI_API_KEY`, `CLERK_SECRET_KEY`, and `CLERK_PUBLISHABLE_KEY`. Never put secret keys or account passwords in source, frontend variables, infrastructure context, logs, or GitHub issues.
 

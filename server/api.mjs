@@ -7,6 +7,10 @@ import { runtime } from "./runtime.mjs";
 const store = new DynamoStore(),
   sfn = new SFNClient({});
 export async function handler(event) {
+  // API Gateway attaches the configured CORS headers. Preflight carries no
+  // bearer token and must not enter session validation or load credentials.
+  if (event.requestContext.http.method === "OPTIONS")
+    return { statusCode: 204, body: "" };
   const settings = await runtime(),
     origins = (process.env.WEB_ORIGINS || "").split(",");
   const request = new Request(
