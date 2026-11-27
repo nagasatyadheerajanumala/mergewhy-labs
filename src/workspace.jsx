@@ -44,7 +44,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(false);
-  const [ready, setReady] = useState(false),
+  const [ready, setReady] = useState(null),
     [search, setSearch] = useState(""),
     [statusFilter, setStatusFilter] = useState("all");
   const [selectedTurn, setSelectedTurn] = useState(""),
@@ -126,10 +126,18 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
     composer.current?.focus();
   }
   useEffect(() => {
-    fetch(apiBase + "/config")
-      .then((r) => r.json())
-      .then((c) => setReady(c.available))
-      .catch(() => setReady(false));
+    const controller = new AbortController();
+    setReady(null);
+    fetch(apiBase + "/config", { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error("Could not check research availability");
+        return r.json();
+      })
+      .then((c) => setReady(c.available === true))
+      .catch(() => {
+        if (!controller.signal.aborted) setReady(false);
+      });
+    return () => controller.abort();
   }, [apiBase]);
   useEffect(() => {
     generation.current++;
@@ -383,7 +391,9 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           <option value="cancelled">Stopped</option>
         </select>
         <div className="conversation-list">
-          {!auth.isSignedIn ? (
+          {!auth.isLoaded ? (
+            <p role="status">Loading your account…</p>
+          ) : !auth.isSignedIn ? (
             <p>Sign in to see your history.</p>
           ) : shown.length ? (
             shown.map((c) => (
@@ -498,7 +508,12 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
                   <span>{error}</span>
                 </div>
               )}
-              {!ready && (
+              {ready === null && (
+                <p className="notice" role="status">
+                  Connecting to the research service…
+                </p>
+              )}
+              {ready === false && (
                 <p className="notice">
                   Live research is currently unavailable. Saved conversations
                   are still accessible.

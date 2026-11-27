@@ -25,7 +25,9 @@ function Authenticated() {
     <Lab
       auth={auth}
       account={
-        auth.isSignedIn ? (
+        !auth.isLoaded ? (
+          <span role="status">Loading account…</span>
+        ) : auth.isSignedIn ? (
           <UserButton />
         ) : (
           <SignInButton mode="modal">
