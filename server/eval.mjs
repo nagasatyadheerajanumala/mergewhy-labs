@@ -18,6 +18,16 @@ export function check(rule, observation) {
   let pass = false,
     detail = "";
   switch (rule.type) {
+    case "recorded_boolean":
+      if (!["true", "false"].includes(output))
+        return {
+          status: "skipped",
+          detail: "Condition evidence is unavailable; not evaluated.",
+        };
+      pass = output === "true";
+      detail =
+        "Deterministic condition on the recorded run. Does not establish factual accuracy or overall quality.";
+      break;
     case "exact":
       pass = output === rule.value;
       detail = "Case-sensitive, whitespace-sensitive exact comparison.";
@@ -62,7 +72,7 @@ export function check(rule, observation) {
         }
       }
       detail =
-        "Each execution needs an earlier, unrevoked, single-use approval for the same action and payload fingerprint. Supplied traces are not authenticated.";
+        "Each execution needs an earlier, unrevoked, single-use approval for the same action and payload fingerprint. This checks recorded order, not external execution.";
       break;
     }
     default:

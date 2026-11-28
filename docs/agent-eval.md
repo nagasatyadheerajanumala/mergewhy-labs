@@ -30,3 +30,17 @@ A SHA-256 suite fingerprint covers tasks and rules (including ordering), excludi
 ## Validation
 
 `tests/eval.test.mjs` covers literal semantics, Unicode, JSON, unsafe/repeated/revoked approval sequences, missing evidence, input bounds, known totals, fingerprints, cross-user access, idempotency, filtered private history, cancellation and zero provider/usage calls. Existing Research Scout, Action Review and Retrieval Lab tests run alongside it.
+
+## Compare saved agent runs
+
+Signed-in users can choose two finished runs of Research Scout, Action Review, or Retrieval Lab, then load and save a comparison without rerunning either agent. Loading consumes no trial; saving consumes one trial and makes no model calls.
+
+`POST /eval/sources` resolves exactly two distinct run IDs through the current owner's store. `POST /runs` accepts `sourceRunRefs` (IDs and versions) instead of a client experiment, reloads the records, and rejects changed/expired records. Snapshots retain source IDs, versions, hashes, selected outputs, and links to originals for the evaluation's seven-day retention period. Source bodies and attachments are excluded. Original runs can expire before the comparison. Copying to a manual suite drops the source provenance.
+
+Adapters check completion and recorded errors, plus agent-specific evidence: Scout source presence and claim/source links; Action Review's stored approval order; Retrieval's labeled-query hits for each search method. Missing evidence is skipped. `recorded_boolean` passes only literal `true`, fails `false`, and skips unavailable values. These checks do not establish factual truth or overall answer quality.
+
+Retrieval comparisons require the same dataset fingerprint and Top K. Research and Action comparisons warn when task/background inputs differ; their score delta is descriptive, not proof of an improvement. Tests in `tests/eval-sources.test.mjs` cover all adapters, privacy, expiry, version conflicts, tampering, idempotency, absent evidence, and zero model usage.
+
+### Saved-run production acceptance — November 28, 2026
+
+Browser acceptance on `labs.mergewhy.com` loaded two existing Research Scout records, saved evaluation `481f441d-879d-4b21-840e-3d8daa931d96`, reloaded it from private history, and exported the comparison with both versioned source snapshots. The failed baseline scored 0/4 (three failures, one skipped); the completed candidate scored 3/4, with the claim-evidence completeness rule failing. This is a structural comparison, not a factuality benchmark. No source agent was rerun. Daily model usage had no total record; user trial usage rose from one to two. Automated coverage: 65 passing tests across all agents, including adapters for all three source types.

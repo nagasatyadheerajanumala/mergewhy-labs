@@ -1,3 +1,4 @@
+import { prepareSources, sourceRefs } from "./eval-sources.mjs";
 import { evalState, stepEval } from "./eval.mjs";
 import { retrievalState, stepRetrieval } from "./retrieval.mjs";
 import { actionState, stepAction, decideAction } from "./actions.mjs";
@@ -110,6 +111,8 @@ function sameRequest(a, b) {
   return (
     a.question === b.question &&
     a.agent === b.agent &&
+    JSON.stringify(a.state.sourceRunRefs) ===
+      JSON.stringify(b.state.sourceRunRefs) &&
     JSON.stringify(a.state.experiment) === JSON.stringify(b.state.experiment) &&
     (a.parentId || null) === b.parentId &&
     JSON.stringify(a.state.background?.attachments || []) ===
@@ -223,6 +226,17 @@ export function createAPI({
             .map(summary),
         });
       }
+      if (path === "/eval/sources" && request.method === "POST") {
+        const raw = await request.text();
+        if (raw.length > 1000) throw new ScoutError("Request is too large.");
+        let body;
+        try {
+          body = JSON.parse(raw);
+        } catch {
+          throw new ScoutError("Send valid JSON.");
+        }
+        return json(await prepareSources(store, ownerId, body?.ids));
+      }
       if (path === "/runs" && request.method === "POST") {
         if (!(await configured()))
           return json({ error: "Live runs are not configured yet." }, 503);
@@ -235,7 +249,48 @@ export function createAPI({
         } catch {
           throw new ScoutError("Send a valid JSON request.");
         }
-        const run = newRun(ownerId, body?.id, body?.question, body || {});
+        let prepared;
+        if (body?.sourceRunRefs !== undefined) {
+          if (
+            body.agent !== "agent-eval-lab" ||
+            body.experiment !== undefined ||
+            body.attachments?.length ||
+            body.parentId
+          )
+            throw new ScoutError(
+              "Saved-run evaluations accept source references only.",
+            );
+          const refs = sourceRefs(body.sourceRunRefs);
+          const prior = await store.get(ownerId, body.id);
+          if (prior) {
+            if (
+              prior.agent !== "agent-eval-lab" ||
+              prior.question !== body.question?.trim() ||
+              JSON.stringify(prior.state.sourceRunRefs) !== JSON.stringify(refs)
+            )
+              throw new ScoutError("Run ID already used for different inputs.");
+            return json(view(prior));
+          }
+          prepared = await prepareSources(
+            store,
+            ownerId,
+            refs.map((r) => r.id),
+            refs.map((r) => r.version),
+          );
+        }
+        const run = newRun(
+          ownerId,
+          body?.id,
+          body?.question,
+          prepared ? { ...body, experiment: prepared.experiment } : body || {},
+        );
+        if (prepared)
+          Object.assign(run.state, {
+            sourceRuns: prepared.sources,
+            sourceRunRefs: prepared.sourceRunRefs,
+            sourceWarnings: prepared.warnings,
+            adapterVersion: prepared.adapterVersion,
+          });
         const existing = await store.get(ownerId, run.id);
         if (existing) {
           if (!sameRequest(existing, run))

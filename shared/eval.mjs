@@ -6,6 +6,7 @@ export const CHECKS = {
   json: "Valid JSON",
   max_chars: "Maximum characters",
   approval: "Approval before execution",
+  recorded_boolean: "Recorded condition",
 };
 const bytes = (s) => new TextEncoder().encode(s).length;
 function text(v, label, max, empty = false) {
