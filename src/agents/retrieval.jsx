@@ -15,6 +15,7 @@ import {
   METHODS,
 } from "../../shared/retrieval.mjs";
 import "./retrieval.css";
+import { SEARCH_TRADEOFFS_SAMPLE } from "./retrieval-sample.mjs";
 const names = {
   keyword: "Keyword · BM25",
   vector: "Vector · cosine",
@@ -216,6 +217,30 @@ export function RetrievalLab({
               onChange={importFile}
               disabled={busy}
             />
+          </div>
+          <div className="experiment-panel">
+            <h3>Try exact matches vs. meaning</h3>
+            <p>
+              Six synthetic support documents and five labeled questions test
+              exact error codes, paraphrases, and overlapping vocabulary.
+              Compare the rankings; no method is guaranteed to win.
+            </p>
+            <button
+              type="button"
+              className="button secondary"
+              disabled={busy}
+              onClick={() => {
+                edit(structuredClone(SEARCH_TRADEOFFS_SAMPLE));
+                setName("Exact matches vs. meaning");
+              }}
+            >
+              <Layers size={16} /> Load comparison sample
+            </button>
+            <p className="composer-note">
+              Replaces this draft with 6 documents, 5 questions, relevance
+              labels, Top K 3, and vector weight 0.5. Loading is free; select
+              Run &amp; save experiment when ready.
+            </p>
           </div>
           <p className="composer-note">
             Start with the synthetic support dataset below, or replace its
