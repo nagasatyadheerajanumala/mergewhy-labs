@@ -66,3 +66,7 @@ Reports expire after seven days at the API boundary; DynamoDB TTL removes underl
 ## License
 
 MIT. Existing MergeWhy compliance-product code is not part of this repository.
+
+## Agent Eval Lab
+
+Compare two sets of recorded agent outputs with deterministic checks, a case-level failure inspector, private history, reusable suites, and JSON import/export. Includes a synthetic starter. No model judge or automatic model execution. See [the contract and grading semantics](docs/agent-eval.md).

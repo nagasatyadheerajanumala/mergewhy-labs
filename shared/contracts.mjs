@@ -20,6 +20,13 @@ export const AGENTS = [
     architecture: "Propose · approve · execute",
     description: "Inspect an agent’s proposed actions before anything changes.",
   },
+  {
+    id: "agent-eval-lab",
+    name: "Agent Eval Lab",
+    status: "ready",
+    architecture: "Define · compare · inspect",
+    description: "Deterministic checks on recorded agent outputs and traces.",
+  },
 ];
 export const ATTACHMENT_LIMITS = {
   count: 3,

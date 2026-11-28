@@ -1,0 +1,191 @@
+.eval-lab {
+  padding: 24px;
+  min-width: 0;
+}
+.eval-heading h2 {
+  font-size: 32px;
+  margin: 8px 0;
+}
+.eval-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.eval-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.eval-toolbar label {
+  flex: 1;
+  min-width: 200px;
+}
+.eval-lab label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.eval-lab input,
+.eval-lab textarea,
+.eval-lab select {
+  padding: 10px;
+  border: 1px solid #d5d8d0;
+  border-radius: 6px;
+  background: #fff;
+  color: #252f28;
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+.eval-lab textarea {
+  min-height: 86px;
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+}
+.eval-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.eval-columns > * {
+  min-width: 0;
+}
+.eval-case,
+.eval-inspector {
+  border: 1px solid #d5d8d0;
+  border-radius: 10px;
+  background: #fff;
+  padding: 20px;
+  margin: 20px 0;
+}
+.eval-rule {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.eval-rule input {
+  flex: 1;
+}
+.eval-rules {
+  margin: 16px 0;
+  padding: 12px;
+  background: #f4f5ef;
+  border-radius: 6px;
+}
+.eval-score {
+  padding: 24px;
+  background: #edf2ec;
+  border: 1px solid #d5d8d0;
+  border-radius: 10px;
+}
+.eval-score strong {
+  font-size: 38px;
+}
+.eval-score h3 {
+  overflow-wrap: anywhere;
+}
+.eval-lab pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  background: #f4f5ef;
+  padding: 12px;
+  max-height: 320px;
+  overflow: auto;
+}
+.eval-lab summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.eval-lab details p {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.eval-table-wrap {
+  overflow: auto;
+  margin: 24px 0;
+}
+.eval-lab table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.eval-lab caption {
+  text-align: left;
+  padding: 12px;
+  font-weight: 600;
+}
+.eval-lab th,
+.eval-lab td {
+  padding: 14px;
+  border-bottom: 1px solid #d5d8d0;
+  vertical-align: top;
+}
+.eval-lab th {
+  max-width: 360px;
+}
+.eval-lab .text-button {
+  background: none;
+  border: 0;
+  color: #365846;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  white-space: normal;
+}
+.eval-status {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.eval-status.fail {
+  color: #963c27;
+}
+.eval-status.pass {
+  color: #285c3c;
+}
+.eval-status.skipped {
+  color: #6e602f;
+}
+.eval-delta {
+  padding: 16px;
+  border-left: 3px solid #446552;
+  background: #f3f5ef;
+}
+.eval-lab button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.eval-lab :focus-visible {
+  outline: 2px solid #365846;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .eval-columns {
+    grid-template-columns: 1fr;
+  }
+  .eval-lab {
+    padding: 14px;
+  }
+  .eval-case,
+  .eval-inspector {
+    padding: 14px;
+  }
+  .eval-rule > * {
+    width: 100%;
+  }
+  .eval-lab th,
+  .eval-lab td {
+    padding: 10px;
+  }
+  .eval-heading h2 {
+    font-size: 26px;
+  }
+}

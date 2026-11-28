@@ -1,3 +1,4 @@
+import { evalState, stepEval } from "./eval.mjs";
 import { retrievalState, stepRetrieval } from "./retrieval.mjs";
 import { actionState, stepAction, decideAction } from "./actions.mjs";
 import {
@@ -38,7 +39,7 @@ export function newRun(ownerId, id, question, options = {}) {
   if (!AGENTS.some((a) => a.id === agent && a.status === "ready"))
     throw new ScoutError("This agent is not available yet.");
   if (
-    ["action-review", "retrieval-lab"].includes(agent) &&
+    ["action-review", "retrieval-lab", "agent-eval-lab"].includes(agent) &&
     (options.parentId || options.attachments?.length)
   )
     throw new ScoutError(
@@ -63,11 +64,13 @@ export function newRun(ownerId, id, question, options = {}) {
     createdAt: now,
     expiresAt: Math.floor((now + 7 * DAY) / 1000),
     state:
-      agent === "action-review"
-        ? actionState()
-        : agent === "retrieval-lab"
-          ? retrievalState(options.experiment)
-          : { ...initialState(question.trim()), background: { attachments } },
+      agent === "agent-eval-lab"
+        ? evalState(options.experiment)
+        : agent === "action-review"
+          ? actionState()
+          : agent === "retrieval-lab"
+            ? retrievalState(options.experiment)
+            : { ...initialState(question.trim()), background: { attachments } },
     events: [],
   };
 }
@@ -85,6 +88,7 @@ export function view(run) {
     attachments: run.state.background?.attachments || [],
     events: run.events,
     report: run.agent === "research-scout" ? publicReport(run.state) : null,
+    ...(run.agent === "agent-eval-lab" ? { evaluation: run.state } : {}),
     ...(run.agent === "retrieval-lab" ? { retrieval: run.state } : {}),
     ...(run.agent === "action-review" ? { review: run.state } : {}),
   };
@@ -125,6 +129,7 @@ export async function stepRun({
     return { ownerId, id, done: true };
   const lease = await store.acquire(run);
   if (!lease) return { ownerId, id, done: false };
+  if (run.agent === "agent-eval-lab") return stepEval({ store, run, lease });
   if (run.agent === "action-review")
     return stepAction({ store, provider, run, lease, cap });
   if (run.agent === "retrieval-lab")

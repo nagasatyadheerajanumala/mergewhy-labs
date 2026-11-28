@@ -34,3 +34,7 @@ This is a human-in-the-loop architecture demonstration, not an external task int
 ## Retrieval Lab
 
 A single leased worker embeds a bounded document/query batch and computes keyword, vector and hybrid rankings. Experiments use the same owner-scoped storage, history and shared spending ledger as the other agents. Labels are evaluation inputs only and do not reach the model or retrieval scoring. See [the retrieval design](retrieval.md) for exact algorithms, limits, cost accounting, retention and reproducibility caveats.
+
+## Deterministic evaluation
+
+Agent Eval Lab reuses the authenticated run API, owner-scoped DynamoDB history and leased worker, with bounded deterministic checks and no provider calls. See [Agent Eval Lab](agent-eval.md) for the input contract, approval-trace limitations and scoring rules.

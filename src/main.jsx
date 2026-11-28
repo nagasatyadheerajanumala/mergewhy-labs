@@ -55,8 +55,8 @@ function Lab({
     <>
       {local && (
         <div className="dev-banner">
-          Local fixture preview · simulated model outputs · no API charges · sign-in
-          is not being tested
+          Local fixture preview · simulated model outputs · no API charges ·
+          sign-in is not being tested
         </div>
       )}
       <header className="header">
@@ -272,6 +272,34 @@ function Lab({
                     onClick={() => openLab("action-review")}
                   >
                     Open Action Review <ChevronRight size={18} />
+                  </button>
+                </article>
+                <article className="agent-card">
+                  <div className="card-top">
+                    <div className="agent-icon">
+                      <FlaskConical />
+                    </div>
+                    <span className="pill">Live beta</span>
+                  </div>
+                  <div className="card-type">
+                    Testing / deterministic evaluation
+                  </div>
+                  <h3>Agent Eval Lab</h3>
+                  <p>
+                    Compare recorded outputs against the same test suite.
+                    Inspect failed checks and approval traces, then save the
+                    evidence.
+                  </p>
+                  <div className="tags">
+                    <span>Test suites</span>
+                    <span>Comparisons</span>
+                    <span>Private history</span>
+                  </div>
+                  <button
+                    className="card-link"
+                    onClick={() => openLab("agent-eval-lab")}
+                  >
+                    Open Agent Eval Lab <ChevronRight size={18} />
                   </button>
                 </article>
               </div>

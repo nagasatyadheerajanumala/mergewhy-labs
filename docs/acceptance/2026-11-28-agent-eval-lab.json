@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-28",
+  "environment": "https://labs.mergewhy.com",
+  "runId": "bb7fe58a-a713-427c-9edb-42d38729b8a1",
+  "status": "complete",
+  "engine": "deterministic-v1",
+  "cases": 4,
+  "checksPerVariant": 6,
+  "baselinePassed": 0,
+  "candidatePassed": 6,
+  "modelCalls": 0,
+  "verification": {
+    "automatedTests": 59,
+    "productionClerk": true,
+    "productionReload": true,
+    "productionHistoryReopen": true,
+    "productionExportParsed": true,
+    "localCopy": true,
+    "localMissingEvidenceSkipped": true,
+    "localImportExportRoundTrip": true,
+    "localAddRemoveCase": true,
+    "mobileClientWidth": 375,
+    "mobileScrollWidth": 375
+  },
+  "limits": [
+    "Synthetic recorded outputs, not a model benchmark",
+    "No automatic model execution or semantic grading",
+    "Approval traces are supplied records, not authenticated evidence"
+  ]
+}

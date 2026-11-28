@@ -1,3 +1,4 @@
+import { EvalLab } from "./agents/eval.jsx";
 import { RetrievalLab } from "./agents/retrieval.jsx";
 import { ActionReview } from "./agents/action-review.jsx";
 import React, { useState, useEffect, useRef, useCallback } from "react";
@@ -58,18 +59,18 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
     pending = useRef(null),
     fileInput = useRef(),
     composer = useRef();
-  const historyNoun =
-    agentId === "retrieval-lab"
-      ? "experiments"
-      : agentId === "action-review"
-        ? "reviews"
-        : "conversations";
+  const historyNoun = ["retrieval-lab", "agent-eval-lab"].includes(agentId)
+    ? "experiments"
+    : agentId === "action-review"
+      ? "reviews"
+      : "conversations";
   const scrollToWorkbench = () =>
     requestAnimationFrame(() =>
       document
         .querySelector(".workspace-title")
         ?.scrollIntoView({ block: "start", behavior: "smooth" }),
     );
+  const ExperimentLab = agentId === "agent-eval-lab" ? EvalLab : RetrievalLab;
   const agent = AGENTS.find((a) => a.id === agentId) || AGENTS[0];
   const api = useCallback(
     async (path, method = "GET", body) => {
@@ -341,7 +342,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           ? "planned-workspace"
           : agentId === "action-review"
             ? "action-mode"
-            : agentId === "retrieval-lab"
+            : ["retrieval-lab", "agent-eval-lab"].includes(agentId)
               ? "retrieval-mode"
               : "")
       }
@@ -392,7 +393,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           <Plus size={17} />{" "}
           {agentId === "action-review"
             ? "New review"
-            : agentId === "retrieval-lab"
+            : ["retrieval-lab", "agent-eval-lab"].includes(agentId)
               ? "New experiment"
               : "New conversation"}
         </button>
@@ -400,7 +401,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
           <span>
             {agentId === "action-review"
               ? "REVIEWS"
-              : agentId === "retrieval-lab"
+              : ["retrieval-lab", "agent-eval-lab"].includes(agentId)
                 ? "EXPERIMENTS"
                 : "CONVERSATIONS"}
           </span>
@@ -462,7 +463,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
                     {c.count}{" "}
                     {agentId === "action-review"
                       ? "review"
-                      : agentId === "retrieval-lab"
+                      : ["retrieval-lab", "agent-eval-lab"].includes(agentId)
                         ? "experiment"
                         : c.count === 1
                           ? "turn"
@@ -505,7 +506,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
               window.history.replaceState(null, "", "#agent/research-scout");
             }}
           />
-        ) : agentId === "retrieval-lab" ? (
+        ) : ["retrieval-lab", "agent-eval-lab"].includes(agentId) ? (
           <>
             {error && (
               <p role="alert" className="notice error">
@@ -515,7 +516,7 @@ export function AgentWorkspace({ auth, account, apiBase, local, historyMode }) {
             {loading ? (
               <p role="status">Loading experiment…</p>
             ) : (
-              <RetrievalLab
+              <ExperimentLab
                 key={runs[0]?.id || retrievalDraft?.key || "new"}
                 run={runs[0]}
                 api={api}
