@@ -159,6 +159,12 @@ export class OpenAIProvider {
     };
   }
   async complete(stage, instructions, data) {
+    if (!Object.hasOwn(schemas, stage))
+      throw new ScoutError(
+        "This planning stage is not allowed.",
+        400,
+        "denied_stage",
+      );
     const input = JSON.stringify(data);
     if (
       new TextEncoder().encode(
@@ -271,6 +277,12 @@ export class OpenAIProvider {
         // The output can contain attempted calls beyond max_tool_calls. Only
         // completed events are evidence. Search queries are optional metadata.
         if (item.status !== "completed") continue;
+        if (item.action?.type !== "search")
+          throw new ScoutError(
+            "The search returned an action outside its allowed tool scope.",
+            502,
+            "denied_tool",
+          );
         completedTools++;
         if (item.action?.type === "search") {
           searchCalls++;

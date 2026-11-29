@@ -294,7 +294,7 @@ export async function advance(s, complete, fetchSource = readSource) {
   }
   return s;
 }
-export function publicReport(s) {
+export function publicReport(s, runStatus) {
   // Export at most 25 words of source quotation per document across all final claims.
   const quotes = new Map(),
     budget = new Map();
@@ -312,6 +312,7 @@ export function publicReport(s) {
     }),
   }));
   return {
+    outcome: reportOutcome(s, runStatus),
     question: s.question,
     model: MODEL,
     created_at: s.created_at,
@@ -329,5 +330,43 @@ export function publicReport(s) {
     })),
     limitation:
       "Supported means a model judged the claim against retrieved excerpts and its quotations matched. It is not a guarantee of truth. Coverage is limited to two search rounds and up to six HTML or text sources. PDFs, paywalls and JavaScript-only pages may be missed.",
+  };
+}
+
+export function reportOutcome(s, runStatus) {
+  if (["queued", "running"].includes(runStatus))
+    return { status: "in_progress", message: "Research is still running." };
+  if (runStatus === "cancelled" || runStatus === "failed" || s.stage !== "done")
+    return {
+      status: "incomplete",
+      message:
+        "Research stopped before finishing. Previously collected sources and checks are preserved; paid steps were not automatically retried.",
+    };
+  if (
+    !s.sources.length ||
+    !s.claims.length ||
+    s.claims.some(
+      (c) => !["supported", "contradicted", "insufficient"].includes(c.verdict),
+    )
+  )
+    return {
+      status: "incomplete",
+      message:
+        "The research loop ended without a complete set of checked findings. This is not a completed answer.",
+    };
+  if (
+    s.errors.length ||
+    s.gaps.length ||
+    s.claims.some((c) => c.verdict === "insufficient")
+  )
+    return {
+      status: "limited",
+      message:
+        "Research finished with limitations. Review unresolved gaps, source failures and insufficient evidence before relying on the findings.",
+    };
+  return {
+    status: "complete",
+    message:
+      "Research steps finished. Evidence checks are not a guarantee of factual accuracy.",
   };
 }

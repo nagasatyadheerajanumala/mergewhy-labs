@@ -164,6 +164,18 @@ export function ResearchTurn({ run, index, busy, stop }) {
             <span>You can leave; research continues in the background.</span>
           </p>
         )}
+        {!active(run) && report.outcome && (
+          <div className="notice" role="status">
+            <strong>
+              {report.outcome.status === "incomplete"
+                ? "Incomplete research"
+                : report.outcome.status === "limited"
+                  ? "Research with limitations"
+                  : "Research finished"}
+            </strong>
+            <p>{report.outcome.message}</p>
+          </div>
+        )}
         {report.errors?.map((e, i) => (
           <div className="notice error" key={i}>
             {e.message}

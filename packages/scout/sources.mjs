@@ -90,16 +90,38 @@ export async function readSource(source, id, question, request = fetch) {
       github.pathname.replace("/blob/", "/");
   const signal = AbortSignal.timeout(18000);
   let response;
+  let retries = 0;
   for (let hop = 0; hop < 4; hop++) {
     publicURL(url);
-    response = await request(url, {
+    const options = {
       redirect: "manual",
       signal,
       headers: {
         Accept: "text/html, text/plain;q=0.9",
         "User-Agent": "ResearchScout/0.3 (public research)",
       },
-    });
+    };
+    // At most one retry across the entire redirect chain, sharing the 18s deadline.
+    // Only explicit transient HTTP failures are replayed; network/timeout errors
+    // and policy denials are left alone. This is an unauthenticated public GET.
+    response = await request(url, options);
+    if (
+      [502, 503, 504].includes(response.status) &&
+      retries === 0 &&
+      !signal.aborted &&
+      !response.headers.has("retry-after")
+    ) {
+      await response.body?.cancel();
+      retries++;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      if (signal.aborted)
+        throw new ScoutError(
+          "The source read timed out.",
+          504,
+          "source_timeout",
+        );
+      response = await request(url, options);
+    }
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       const location = response.headers.get("location");
       await response.body?.cancel();
@@ -138,5 +160,6 @@ export async function readSource(source, id, question, request = fetch) {
     text_sha256: await hash(parsed.text),
     passages: selectPassages(parsed.text, question, id),
     retrieved_at: new Date().toISOString(),
+    fetch_retries: retries,
   };
 }

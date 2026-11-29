@@ -6,6 +6,7 @@ import {
   initialState,
   advance,
   publicReport,
+  reportOutcome,
 } from "../packages/scout/agent.mjs";
 import { RESERVE, ScoutError } from "../packages/scout/common.mjs";
 import {
@@ -88,7 +89,10 @@ export function view(run) {
     parentId: run.parentId || null,
     attachments: run.state.background?.attachments || [],
     events: run.events,
-    report: run.agent === "research-scout" ? publicReport(run.state) : null,
+    report:
+      run.agent === "research-scout"
+        ? publicReport(run.state, run.status)
+        : null,
     ...(run.agent === "agent-eval-lab" ? { evaluation: run.state } : {}),
     ...(run.agent === "retrieval-lab" ? { retrieval: run.state } : {}),
     ...(run.agent === "action-review" ? { review: run.state } : {}),
@@ -161,7 +165,7 @@ export async function stepRun({
     if (state.stage === "done") status = "complete";
     message =
       state.stage === "done"
-        ? "Report ready."
+        ? reportOutcome(state, "complete").message
         : `${run.state.stage} completed.`;
   } catch (error) {
     status = "failed";
@@ -171,8 +175,20 @@ export async function stepRun({
         : "This step could not finish. It was not retried automatically.";
     // Discard uncommitted model output after failures. Preserve the error.
     Object.assign(state, structuredClone(run.state));
+    if (run.state.stage === "verify" && state.history?.length) {
+      state.claims = structuredClone(state.history.at(-1).claims);
+      state.gaps.push(
+        "The latest verification failed. Findings below retain the earlier completed verification round.",
+      );
+    }
     state.errors.push({ stage: run.state.stage, message });
   }
+  if (
+    run.state.stage === "read" &&
+    state.errors.length > run.state.errors.length
+  )
+    message =
+      "Source read failed. Other collected evidence is preserved; continuing the bounded research workflow.";
   const event = {
     ...toolEvent(run.state, state, status),
     id: `${run.id}:${run.version}`,
