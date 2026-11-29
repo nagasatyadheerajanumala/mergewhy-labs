@@ -1,5 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
-import { SAMPLE_SUITE, CHECKS, validateSuite } from "../../shared/eval.mjs";
+import {
+  SAMPLE_SUITE,
+  CHECKS,
+  validateSuite,
+  comparisonDiagnostics,
+} from "../../shared/eval.mjs";
 import "./retrieval.css";
 import "./eval.css";
 const sourceAgents = {
@@ -128,6 +133,7 @@ export function EvalLab({ run, api, onCreated, auth, account, draft, onFork }) {
   );
   const state = run?.evaluation,
     result = state?.result;
+  const diagnostics = result ? comparisonDiagnostics(result.variants) : null;
   function edit(next) {
     setSuite(next);
     pending.current = null;
@@ -703,6 +709,14 @@ export function EvalLab({ run, api, onCreated, auth, account, draft, onFork }) {
                       {v.passed} passed · {v.failed} failed · {v.skipped} not
                       evaluated
                     </p>
+                    <p>
+                      Evidence coverage: {pct(diagnostics.coverage[i].rate)}.
+                      Pass rate on evaluated checks:{" "}
+                      {diagnostics.coverage[i].evaluatedPassRate == null
+                        ? "Not available"
+                        : pct(diagnostics.coverage[i].evaluatedPassRate)}
+                      .
+                    </p>
                     <small>
                       Passed / all {v.total} checks, including unevaluated
                       checks in the denominator.
@@ -716,6 +730,43 @@ export function EvalLab({ run, api, onCreated, auth, account, draft, onFork }) {
                 cases and rules; this is rule compliance, not overall agent
                 quality.
               </p>
+              <section className="eval-case" aria-label="Check changes">
+                <h3>What changed?</h3>
+                <p>
+                  Missing evidence is separate from a failed check. A score
+                  increase alone does not establish an improvement.
+                </p>
+                {diagnostics.changes.length ? (
+                  <ul>
+                    {diagnostics.changes.map((change) => (
+                      <li key={`${change.caseId}:${change.checkIndex}`}>
+                        <strong>
+                          {
+                            {
+                              regression: "Regression",
+                              improvement: "Improvement",
+                              evidence_lost: "Evidence lost",
+                              evidence_added: "Evidence added",
+                            }[change.type]
+                          }
+                        </strong>
+                        {": "}
+                        {state.experiment.cases.find(
+                          (c) => c.id === change.caseId,
+                        )?.input || change.caseId}
+                        {" · check "}
+                        {change.checkIndex + 1}
+                        {" · "}
+                        {change.before}
+                        {" → "}
+                        {change.after}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No check outcomes changed.</p>
+                )}
+              </section>
               <div className="eval-table-wrap">
                 <table>
                   <caption>

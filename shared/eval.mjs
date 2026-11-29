@@ -158,3 +158,43 @@ export const SAMPLE_SUITE = {
     },
   ],
 };
+
+// Derived from recorded checks so historical evaluations get the same diagnostics.
+export function comparisonDiagnostics(variants) {
+  const coverage = variants.map((v) => {
+    const checks = v.cases.flatMap((c) => c.checks);
+    const evaluated = checks.filter((c) => c.status !== "skipped");
+    return {
+      evaluated: evaluated.length,
+      total: checks.length,
+      rate: checks.length ? evaluated.length / checks.length : 0,
+      evaluatedPassRate: evaluated.length
+        ? evaluated.filter((c) => c.status === "pass").length / evaluated.length
+        : null,
+    };
+  });
+  const changes = [];
+  for (const before of variants[0].cases) {
+    const after = variants[1].cases.find((c) => c.id === before.id);
+    before.checks.forEach((check, index) => {
+      const next = after?.checks[index];
+      if (!next || next.status === check.status) return;
+      const type =
+        next.status === "skipped"
+          ? "evidence_lost"
+          : check.status === "skipped"
+            ? "evidence_added"
+            : check.status === "pass"
+              ? "regression"
+              : "improvement";
+      changes.push({
+        caseId: before.id,
+        checkIndex: index,
+        type,
+        before: check.status,
+        after: next.status,
+      });
+    });
+  }
+  return { coverage, changes };
+}

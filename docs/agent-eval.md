@@ -44,3 +44,7 @@ Retrieval comparisons require the same dataset fingerprint and Top K. Research a
 ### Saved-run production acceptance — November 28, 2026
 
 Browser acceptance on `labs.mergewhy.com` loaded two existing Research Scout records, saved evaluation `481f441d-879d-4b21-840e-3d8daa931d96`, reloaded it from private history, and exported the comparison with both versioned source snapshots. The failed baseline scored 0/4 (three failures, one skipped); the completed candidate scored 3/4, with the claim-evidence completeness rule failing. This is a structural comparison, not a factuality benchmark. No source agent was rerun. Daily model usage had no total record; user trial usage rose from one to two. Automated coverage: 65 passing tests across all agents, including adapters for all three source types.
+
+### Evidence coverage and regressions
+
+Comparisons now show evidence coverage (evaluated / all checks), pass rate among evaluated checks, and individual check transitions. A pass-to-fail transition is a regression even when the overall score rises. Skipped-to-evaluated transitions are evidence added; evaluated-to-skipped transitions are evidence lost, not improvements. All-skipped results have no evaluated pass rate. The original all-check score remains unchanged. These diagnostics are included in new exports and derived in the UI for historical evaluations without rewriting saved runs.

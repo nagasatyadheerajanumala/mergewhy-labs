@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateSuite, SAMPLE_SUITE } from "../shared/eval.mjs";
+import {
+  validateSuite,
+  SAMPLE_SUITE,
+  comparisonDiagnostics,
+} from "../shared/eval.mjs";
 import { check, evaluate } from "../server/eval.mjs";
 import { newRun, stepRun, createAPI, view } from "../server/core.mjs";
 import { MemoryStore } from "../server/memory.mjs";
@@ -178,4 +182,33 @@ test("cancelled evaluation cannot be completed and research attachments rejected
       attachments: [{ name: "x.txt", text: "x" }],
     }),
   );
+});
+
+test("comparison diagnostics separate regressions from evidence changes, even with a positive delta", () => {
+  const variant = (statuses) => ({
+    cases: statuses.map((status, i) => ({ id: `C${i}`, checks: [{ status }] })),
+  });
+  const d = comparisonDiagnostics([
+    variant(["pass", "fail", "skipped", "pass", "fail"]),
+    variant(["fail", "pass", "pass", "skipped", "pass"]),
+  ]);
+  assert.deepEqual(
+    d.changes.map((c) => c.type),
+    [
+      "regression",
+      "improvement",
+      "evidence_added",
+      "evidence_lost",
+      "improvement",
+    ],
+  );
+  assert.equal(d.coverage[0].rate, 4 / 5);
+  assert.equal(d.coverage[0].evaluatedPassRate, 2 / 4);
+  assert.equal(d.coverage[1].evaluatedPassRate, 3 / 4);
+  const empty = comparisonDiagnostics([
+    variant(["skipped"]),
+    variant(["skipped"]),
+  ]);
+  assert.equal(empty.coverage[0].evaluatedPassRate, null);
+  assert.deepEqual(empty.changes, []);
 });

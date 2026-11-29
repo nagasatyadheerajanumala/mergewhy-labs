@@ -1,4 +1,8 @@
-import { validateSuite, EVAL_VERSION } from "../shared/eval.mjs";
+import {
+  validateSuite,
+  EVAL_VERSION,
+  comparisonDiagnostics,
+} from "../shared/eval.mjs";
 import { ScoutError, hash } from "../packages/scout/common.mjs";
 export function evalState(input) {
   try {
@@ -116,6 +120,7 @@ export async function evaluate(suite) {
     variants,
     delta: variants[1].passRate - variants[0].passRate,
     modelCalls: 0,
+    diagnostics: comparisonDiagnostics(variants),
   };
 }
 export async function stepEval({ store, run, lease }) {
