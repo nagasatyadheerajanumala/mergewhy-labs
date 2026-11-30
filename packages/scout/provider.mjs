@@ -16,7 +16,11 @@ import {
 function urlKey(raw) {
   const u = new URL(publicURL(raw));
   for (const key of [...u.searchParams.keys()])
-    if (/^utm_/i.test(key)) u.searchParams.delete(key);
+    if (
+      /^utm_/i.test(key) ||
+      ["trk", "fbclid", "gclid", "msclkid"].includes(key.toLowerCase())
+    )
+      u.searchParams.delete(key);
   u.searchParams.sort();
   return u.href;
 }
@@ -27,6 +31,7 @@ export function selectSearchSources(known, parts, selected, alreadyRead = []) {
       citation_records: 0,
       matched: 0,
       fallback: 0,
+      unsupported: 0,
     };
   for (const part of parts)
     for (const annotation of part.annotations || []) {
@@ -51,8 +56,19 @@ export function selectSearchSources(known, parts, selected, alreadyRead = []) {
       }),
     ),
     byKey = new Map();
-  for (const source of candidates.values())
+  for (const source of candidates.values()) {
+    // Skip formats the reader cannot handle before they consume one of three slots.
+    // Never synthesize an HTML replacement: only backfill from recorded results.
+    if (
+      /\.(pdf|docx?|pptx?|xlsx?|zip|png|jpe?g|gif|webp)$/i.test(
+        new URL(source.url).pathname,
+      )
+    ) {
+      counts.unsupported++;
+      continue;
+    }
     if (!byKey.has(urlKey(source.url))) byKey.set(urlKey(source.url), source);
+  }
   const sources = [];
   function add(source, kind) {
     if (!source || sources.length >= 3 || used.has(urlKey(source.url))) return;
@@ -67,7 +83,7 @@ export function selectSearchSources(known, parts, selected, alreadyRead = []) {
   }
   // An exact-string mismatch must not throw away a successful paid search.
   // Backfill only from API source records/citation annotations, never prose.
-  for (const source of candidates.values()) add(source, "fallback");
+  for (const source of byKey.values()) add(source, "fallback");
   return { sources, selection: counts };
 }
 

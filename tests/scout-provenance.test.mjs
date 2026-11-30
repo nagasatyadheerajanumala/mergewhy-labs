@@ -120,3 +120,53 @@ test("meaningful query parameters remain distinct", async () => {
   assert.equal(data.sources[0].url, "https://example.com/doc?v=2");
   assert.equal(data.sources.length, 2);
 });
+
+test("tracking links do not reread an existing document or consume another slot", async () => {
+  const { data } = await provider({
+    sources: [
+      {
+        url: "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html?trk=article",
+      },
+      { url: "https://example.com/new?gclid=123" },
+      { url: "https://example.com/new?fbclid=456" },
+      { url: "https://example.com/new?v=2" },
+    ],
+  }).complete("search", "", {
+    already_read: [
+      "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
+    ],
+  });
+  assert.deepEqual(
+    data.sources.map((s) => s.url),
+    ["https://example.com/new?gclid=123", "https://example.com/new?v=2"],
+  );
+});
+test("unsupported selected formats are replaced only by provider-recorded readable candidates", async () => {
+  const { data } = await provider({
+    sources: [
+      { url: "https://example.com/guide.PDF?download=1" },
+      { url: "https://example.com/a" },
+      { url: "https://example.com/b" },
+      { url: "https://example.com/c" },
+    ],
+    text: JSON.stringify({
+      selected_urls: [
+        "https://example.com/guide.PDF?download=1",
+        "https://example.com/invented",
+      ],
+    }),
+  }).complete("search", "", {});
+  assert.deepEqual(
+    data.sources.map((s) => s.url),
+    ["https://example.com/a", "https://example.com/b", "https://example.com/c"],
+  );
+  assert.equal(data.selection.unsupported, 1);
+  assert.equal(data.selection.fallback, 3);
+});
+test("an all-PDF result remains an empty recorded round rather than invented HTML URLs", async () => {
+  const { data } = await provider({
+    sources: [{ url: "https://example.com/file.pdf" }],
+  }).complete("search", "", {});
+  assert.deepEqual(data.sources, []);
+  assert.equal(data.selection.unsupported, 1);
+});

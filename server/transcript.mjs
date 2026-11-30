@@ -26,6 +26,7 @@ export function toolEvent(before, after, status) {
     output = {
       executedQueries: search?.executed_queries || [],
       selectedURLs: search?.selected || [],
+      selection: search?.selection || null,
     };
   } else if (stage === "read") {
     const source =

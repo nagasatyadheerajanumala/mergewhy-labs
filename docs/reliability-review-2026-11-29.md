@@ -16,3 +16,9 @@
 74 automated tests pass. New failure-injection coverage exercises unknown stage aliases, unexpected tool outputs, no tools during verification, bounded HTTP retry, shared deadline, Retry-After and denied/timeout requests, retained findings/accounting after a paid timeout, restored earlier verification, failed source continuation, and empty/limited report outcomes. Existing tests cover owner isolation, expired reviews, permission revocation, stale approval, cancellation, public-address validation and duplicate delivery.
 
 These tests use deterministic fixtures; they do not claim to validate model factuality or external provider availability. Live verification reads saved runs and incurs no model cost.
+
+## Follow-up: source selection
+
+The fresh production acceptance run completed all 14 steps and two search rounds, but an unsupported PDF occupied a source slot and a tracking URL repeated a previously read AWS document. Source selection now ignores common tracking keys (`utm_*`, `trk`, `fbclid`, `gclid`, `msclkid`) for identity while preserving the provider-recorded URL for fetching. Meaningful query parameters remain distinct. Obvious unsupported file extensions are excluded before selection, with replacements drawn only from recorded provider results. Exclusion counts appear in search tool output. Content-type validation still handles URLs whose format is not visible in their path. This is URL deduplication, not a claim of universal content deduplication.
+
+77 tests pass, including tracking aliases across rounds, preservation of meaningful parameters, supported-source backfill and all-PDF results with no fabricated replacement.
