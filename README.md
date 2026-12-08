@@ -70,3 +70,11 @@ MIT. Existing MergeWhy compliance-product code is not part of this repository.
 ## Agent Eval Lab
 
 Compare two sets of recorded agent outputs with deterministic checks, a case-level failure inspector, private history, reusable suites, and JSON import/export. Includes a synthetic starter. No model judge or automatic model execution. See [the contract and grading semantics](docs/agent-eval.md).
+
+### Challenge a first-round finding
+
+Research Scout preserves the wording of the first supported finding and uses its existing follow-up search to look for an exception. The second verifier checks that wording alongside the final draft. Only passages from newly read hostnames qualify as evidence for this comparison. The report shows both source sets and records a missing check separately from an inconclusive check. Two hostnames can share an author or repeat the same material.
+
+The verifier receives the current claims and retrieved evidence. Attachments, earlier conversations and planning notes stay out of that request. Each stage uses a stable instruction prefix and prompt cache key. The transcript reports cached input tokens when OpenAI supplies them. Budget reservations and charge estimates remain conservative. Cache savings and research accuracy require measurement on live traffic.
+
+The design draws on [Anthropic’s context engineering guide](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [its tool design guidance](https://www.anthropic.com/engineering/writing-tools-for-agents), and [OpenAI’s prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching).

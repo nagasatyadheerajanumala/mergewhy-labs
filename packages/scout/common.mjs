@@ -134,6 +134,7 @@ export const schemas = {
           3,
         ),
       }),
+      6,
     ),
   }),
 };

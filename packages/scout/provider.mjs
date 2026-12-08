@@ -195,6 +195,7 @@ export class OpenAIProvider {
     const search = stage === "search";
     const body = {
       model: MODEL,
+      prompt_cache_key: "mergewhy-labs-v2-" + stage,
       service_tier: "default",
       store: false,
       reasoning: { effort: "low" },
@@ -408,6 +409,11 @@ export class OpenAIProvider {
       data: result,
       usage: {
         input_tokens: inputTokens,
+        ...(Number.isSafeInteger(usage.input_tokens_details?.cached_tokens) &&
+        usage.input_tokens_details.cached_tokens >= 0 &&
+        usage.input_tokens_details.cached_tokens <= inputTokens
+          ? { cached_input_tokens: usage.input_tokens_details.cached_tokens }
+          : {}),
         output_tokens: outputTokens,
         search_calls: searchCalls,
       },
