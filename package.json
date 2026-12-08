@@ -8,7 +8,8 @@
     "build": "vite build",
     "test": "node --test tests/*.test.mjs",
     "infra:synth": "node infra/app.mjs",
-    "check": "npm test && npm run build && npm run infra:synth"
+    "check": "npm test && npm run build && npm run infra:synth",
+    "demo:challenge": "node scripts/replay-challenge.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.0.0",

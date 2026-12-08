@@ -78,3 +78,5 @@ Research Scout preserves the wording of the first supported finding and uses its
 The verifier receives the current claims and retrieved evidence. Attachments, earlier conversations and planning notes stay out of that request. Each stage uses a stable instruction prefix and prompt cache key. The transcript reports cached input tokens when OpenAI supplies them. Budget reservations and charge estimates remain conservative. Cache savings and research accuracy require measurement on live traffic.
 
 The design draws on [Anthropic’s context engineering guide](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [its tool design guidance](https://www.anthropic.com/engineering/writing-tools-for-agents), and [OpenAI’s prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching).
+
+Run the three-case evidence replay locally with Node 24 and `npm run demo:challenge`. It uses the Scout state machine and scripted verifier responses. Change the cited passage or second hostname in `scripts/replay-challenge.mjs` to see which results the application accepts.
