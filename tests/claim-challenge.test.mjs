@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   claim,
   replayChallenge as check,
-} from "../scripts/replay-challenge.mjs";
+} from "../shared/challenge-demo.mjs";
 test("a new hostname can contradict the frozen claim after a redraft", async () => {
   const c = await check("second.example.org", "S2:P1", (data) => {
     assert.equal(data.background, undefined);
