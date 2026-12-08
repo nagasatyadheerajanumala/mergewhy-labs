@@ -122,6 +122,7 @@ function Lab({
                   Explore how agents work—and where they break.
                 </p>
                 <div className="hero-actions">
+                  <a className="button" href="/scout-demo.html">Try the Scout demo</a>
                   <button className="button accent" onClick={openLab}>
                     Open the workbench <Play size={15} />
                   </button>

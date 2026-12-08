@@ -138,6 +138,8 @@ export function ResearchTurn({ run, index, busy, stop }) {
                         <p className="tool-usage">
                           {e.usage.inputTokens ?? 0} input tokens ·{" "}
                           {e.usage.outputTokens ?? 0} output tokens
+                          {e.usage.cachedInputTokens != null &&
+                            ` · ${e.usage.cachedInputTokens} cached input tokens`}
                           {e.usage.searchCalls
                             ? ` · ${e.usage.searchCalls} search calls`
                             : ""}
@@ -233,6 +235,23 @@ function Report({ report: r }) {
       </nav>
       {view === "findings" && (
         <>
+          {r.challenge && (
+            <section className="chat-claim">
+              <h2>Does another source support this claim?</h2>
+              <p>{r.challenge.claim}</p>
+              <p>
+                First-round support: {r.challenge.originalSourceIds.join(", ")}
+              </p>
+              <p>Follow-up search: {r.challenge.query}</p>
+              <strong>
+                New-hostname evidence: {r.challenge.result.verdict}
+              </strong>
+              <p>
+                {r.challenge.result.reason}{" "}
+                {r.challenge.result.sourceIds.join(", ")}
+              </p>
+            </section>
+          )}
           <div className="report-heading">
             <h2>The findings</h2>
             <select

@@ -53,7 +53,12 @@ const fixtureProvider = {
                 queries: [data.query],
                 sources: [
                   {
-                    url: "https://example.com/fixture-" + data.query.length,
+                    url:
+                      (data.already_read.length
+                        ? "https://second.example.org/"
+                        : "https://example.com/") +
+                      "fixture-" +
+                      data.query.length,
                     title: "Local fixture: retrieval guide",
                   },
                 ],
@@ -72,6 +77,20 @@ const fixtureProvider = {
               : stage === "verify"
                 ? {
                     verdicts: [
+                      ...(data.challenge_source_ids ?? [])
+                        .slice(0, 1)
+                        .map((id) => ({
+                          claim_id: "H1",
+                          verdict: "supported",
+                          reason: "The second fixture describes both signals.",
+                          evidence: [
+                            {
+                              passage_id: id + ":P1",
+                              quote:
+                                "Hybrid retrieval combines lexical and semantic signals.",
+                            },
+                          ],
+                        })),
                       {
                         claim_id: "C1",
                         verdict: "supported",

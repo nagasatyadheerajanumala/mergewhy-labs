@@ -61,9 +61,17 @@ export function toolEvent(before, after, status) {
         reason,
       })),
     };
+    if (after.challenge?.result) {
+      input.challenge = before.challenge.claim;
+      output.challenge = after.challenge.result;
+    }
   } else if (stage === "reflect") {
     input = { previousQueries: before.searches.map((s) => s.query) };
-    output = { gaps: after.gaps, query: after.query };
+    output = {
+      gaps: after.gaps,
+      query: after.query,
+      challengedClaim: after.challenge?.claim,
+    };
   }
   const usage =
     after.usage.length > before.usage.length ? after.usage.at(-1) : undefined;
@@ -77,6 +85,7 @@ export function toolEvent(before, after, status) {
     usage: usage
       ? {
           inputTokens: usage.input_tokens,
+          cachedInputTokens: usage.cached_input_tokens,
           outputTokens: usage.output_tokens,
           searchCalls: usage.search_calls,
           providerCostMicrousd: usage.cost_microusd,
