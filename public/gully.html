@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gully Cricket · Chase Lab | MergeWhy Labs</title>
+    <meta
+      name="description"
+      content="Replay South Africa’s chase in Barbados. Explore the model, change the next over and compare the forecast with the scorebook."
+    />
+    <link rel="icon" href="/gully/48.png" />
+    <script defer src="/gully/lab-0.4.0.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #071918;
+        color: #f1f7ee;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+        --lime: #c5f663;
+        --muted: #aecac4;
+        --line: #30534d;
+      }
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 24px 4vw;
+      }
+      header,
+      nav,
+      .row,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      a {
+        color: var(--lime);
+        text-underline-offset: 4px;
+      }
+      header a:first-child {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: white;
+        text-decoration: none;
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: -1px;
+      }
+      header {
+        padding-bottom: 22px;
+        border-bottom: 1px solid var(--line);
+      }
+      small {
+        font-size: 11px;
+        letter-spacing: 1.7px;
+        font-weight: 800;
+        color: var(--lime);
+      }
+      h1 {
+        font-size: clamp(36px, 6vw, 68px);
+        letter-spacing: -0.055em;
+        line-height: 1.04;
+        margin: 10px 0;
+      }
+      p {
+        color: var(--muted);
+        margin: 8px 0 18px;
+      }
+      section {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 14px;
+      }
+      article,
+      aside,
+      details {
+        background: #102b28;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: clamp(16px, 2.5vw, 28px);
+        min-width: 0;
+      }
+      aside {
+        background: #153733;
+      }
+      strong {
+        font-size: clamp(38px, 6vw, 62px);
+        letter-spacing: -0.055em;
+        line-height: 1.2;
+      }
+      #chance {
+        color: var(--lime);
+      }
+      h2 {
+        margin: 4px 0 12px;
+        font-size: 24px;
+        letter-spacing: -0.04em;
+      }
+      button {
+        font: inherit;
+        font-weight: 700;
+        color: white;
+        border: 1px solid #50716a;
+        border-radius: 10px;
+        padding: 9px 14px;
+        background: #1b403a;
+        cursor: pointer;
+      }
+      button:last-child {
+        background: var(--lime);
+        color: #132619;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button:hover {
+        border-color: white;
+      }
+      input {
+        width: 100%;
+        margin: 12px 0;
+        accent-color: var(--lime);
+        cursor: pointer;
+      }
+      svg {
+        width: 100%;
+        display: block;
+      }
+      label {
+        display: block;
+        margin: 18px 0;
+        font-weight: 600;
+      }
+      output {
+        float: right;
+        color: var(--lime);
+        font-variant-numeric: tabular-nums;
+      }
+      #diff {
+        color: #ffb28f;
+        font-weight: 700;
+      }
+      #shift {
+        font-size: 14px;
+        margin: 5px 0;
+      }
+      details,
+      footer {
+        margin-top: 16px;
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+      footer {
+        color: var(--muted);
+        padding-bottom: 24px;
+      }
+      @media (max-width: 740px) {
+        section {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          gap: 6px;
+        }
+        button {
+          padding: 9px;
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="/"
+          ><img src="/gully/48.png" width="36" alt="" />gully
+          <small>CHASE LAB</small></a
+        ><a href="https://nagasatyadheerajanumala.github.io/gully-cricket/">Open fan stands ↗</a>
+      <a href="/">← MergeWhy Labs</a></header>
+      <div style="margin-top: 28px">
+        <small>INDIA × SOUTH AFRICA &nbsp; / &nbsp; BARBADOS 2024</small>
+        <h1>Can South Africa chase 177?</h1>
+        <p>
+          Replay the T20 final over by over. The forecast only sees the score so
+          far.
+        </p>
+      </div>
+      <section>
+        <article>
+          <div class="row">
+            <small>CHANCE OF REACHING 177</small><b id="score"></b>
+          </div>
+          <strong id="chance" aria-live="polite"></strong>
+          <p id="shift"></p>
+          <svg
+            viewBox="0 0 510 162"
+            role="img"
+            aria-label="South Africa’s estimated chance by completed over"
+          >
+            <defs>
+              <linearGradient id="shade" x2="0" x1="0" y1="0" y2="1">
+                <stop stop-color="#c5f663" stop-opacity=".35" />
+                <stop offset="1" stop-color="#c5f663" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M40 12H500M40 77H500M40 142H500"
+              stroke="#46625e"
+              stroke-dasharray="4 5"
+            />
+            <g fill="#aecac4" font-size="11">
+              <text y="16">100%</text>
+              <text y="81">50%</text>
+              <text y="146">0%</text>
+              <text x="36" y="160">6</text>
+              <text x="174" y="160">10</text>
+              <text x="338" y="160">15</text>
+              <text x="490" y="160">20</text>
+            </g>
+            <path id="area" fill="url(#shade)" />
+            <polyline id="line" stroke="#c5f663" stroke-width="3" fill="none" />
+            <circle id="tip" r="5" fill="#c5f663" />
+          </svg>
+          <input
+            type="range"
+            id="over"
+            min="6"
+            max="20"
+            value="15"
+            aria-label="Completed overs"
+          />
+          <nav>
+            <button id="back">← Over</button><b id="position"></b
+            ><button id="next">Over →</button>
+          </nav>
+        </article>
+        <aside>
+          <small>WHAT IF</small>
+          <h2 id="equation"></h2>
+          <div id="controls">
+            <label
+              >Next over runs <output id="runsValue" for="runs"></output
+              ><input type="range" min="0" max="36" value="6" id="runs"
+            /></label>
+            <label
+              >Wickets lost this over <output id="outsValue" for="outs"></output
+              ><input type="range" min="0" max="6" value="1" id="outs"
+            /></label>
+            <strong id="estimate"></strong>
+            <div id="diff"></div>
+            <p id="scenario"></p>
+          </div>
+          <p id="end"></p>
+        </aside>
+      </section>
+      <details>
+        <summary>How the model works · evaluation and limitations</summary>
+        <p id="report"></p>
+        <p>
+          Logistic regression uses required run rate, wickets lost and balls
+          used. It ignores players, pitch and weather. Each over counts once, so
+          longer chases carry more weight. Ties count as missing the target.
+          Forecasts are exploratory and can be unreliable in unusual situations.
+        </p>
+        <a
+          href="https://github.com/nagasatyadheerajanumala/gully-cricket/blob/main/CHASE.md"
+          >Training and evaluation guide ↗</a
+        >
+      </details>
+      <footer><a href="https://github.com/nagasatyadheerajanumala/gully-cricket/releases/tag/v0.4.0">Get the Chrome extension ↗</a><a href="/gully/LICENSE.txt">License</a></footer><footer>
+        <span
+          >Adapted from <a href="https://cricsheet.org/">Cricsheet</a> ·
+          <a href="https://creativecommons.org/licenses/by/4.0/"
+            >CC BY 4.0</a
+          ></span
+        ><a href="https://github.com/nagasatyadheerajanumala/gully-cricket"
+          >Explore the code ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

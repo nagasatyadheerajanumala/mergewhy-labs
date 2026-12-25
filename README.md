@@ -80,3 +80,9 @@ The verifier receives the current claims and retrieved evidence. Attachments, ea
 The design draws on [Anthropic’s context engineering guide](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [its tool design guidance](https://www.anthropic.com/engineering/writing-tools-for-agents), and [OpenAI’s prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching).
 
 Run the three-case evidence replay locally with Node 24 and `npm run demo:challenge`. It uses the Scout state machine and scripted verifier responses. Change the cited passage or second hostname in `scripts/replay-challenge.mjs` to see which results the application accepts.
+
+## Gully Cricket
+
+[Chase Lab](https://labs.mergewhy.com/gully.html) is a standalone browser experiment. Replay the 2024 final, change hypothetical overs and inspect an out-of-time evaluation. No account, paid inference or Labs API calls are required. [Gully source and extension](https://github.com/nagasatyadheerajanumala/gully-cricket) · [model and data](https://github.com/nagasatyadheerajanumala/gully-cricket/blob/v0.4.0/CHASE.md).
+
+The static files in public/gully and public/gully.html come from Gully v0.4.0. Regenerate with `node scripts/import-gully.mjs /path/to/gully-cricket` from that tag. Preserve the MIT notice and Cricsheet attribution when updating.

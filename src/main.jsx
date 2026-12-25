@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ClerkProvider, SignInButton, UserButton, useAuth } from "@clerk/react";
 import {
+  ChartNoAxesCombined,
   GitFork,
   GitBranch,
   FlaskConical,
@@ -192,7 +193,7 @@ function Lab({
               <div className="section-top">
                 <div>
                   <div className="eyebrow">The experiments</div>
-                  <h2>A purpose for every agent.</h2>
+                  <h2>Explore the experiments.</h2>
                 </div>
                 <span className="section-note">
                   Start with a question. Leave with the code.
@@ -302,6 +303,17 @@ function Lab({
                   >
                     Open Agent Eval Lab <ChevronRight size={18} />
                   </button>
+                </article>
+                <article className="agent-card" id="gully-cricket">
+                  <div className="card-top">
+                    <div className="agent-icon"><ChartNoAxesCombined /></div>
+                    <span className="pill">No sign-in</span>
+                  </div>
+                  <div className="card-type">Sports / predictive modeling</div>
+                  <h3>Gully Cricket</h3>
+                  <p>South Africa need 30 off 30. Change the next over, replay the 2024 final and inspect how the chase forecast responds.</p>
+                  <div className="tags"><span>In-browser ML</span><span>Replay</span><span>Model evaluation</span></div>
+                  <a className="card-link" href="/gully.html">Try Chase Lab <ChevronRight size={18} /></a>
                 </article>
               </div>
             </section>
