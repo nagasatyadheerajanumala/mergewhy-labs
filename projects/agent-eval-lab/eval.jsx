@@ -5,7 +5,7 @@ import {
   validateSuite,
   comparisonDiagnostics,
 } from "../../shared/eval.mjs";
-import "./retrieval.css";
+import "../retrieval-lab/retrieval.css";
 import "./eval.css";
 const sourceAgents = {
   "research-scout": "Research Scout",

@@ -6,6 +6,17 @@ An open agent engineering lab: run a real task, inspect the evidence, and build 
 
 Research Scout has a dedicated evidence workspace: findings, a source library, expandable tool inputs/outputs, follow-up turns, attachments and per-user history. Action Review has a dedicated proposal/diff workspace, separate approval and execution, private sandbox task boards, permission/staleness checks and an exportable audit trail. Retrieval Lab compares BM25 keyword search, real embedding cosine search and weighted rank fusion on a saved corpus and labeled queries. Its dedicated experiment UI includes editable documents, per-query rankings, metrics, history, copying, comparison and JSON import/export.
 
+## Explore the projects
+
+Run commands from the repository root with Node 24+. The [local setup](#run-locally) uses synthetic data. Each folder includes a first experiment and links to its implementation.
+
+- [Research Scout](projects/research-scout/)
+- [Action Review](projects/action-review/)
+- [Retrieval Lab](projects/retrieval-lab/)
+- [Agent Eval Lab](projects/agent-eval-lab/)
+- [Gully Cricket](projects/gully-cricket/)
+- [Reliability Lab — offline replay prototype](projects/reliability-lab/) · `node projects/reliability-lab/demo.mjs`
+
 ## Run locally
 
 Requires Node.js 24+.
@@ -53,7 +64,7 @@ The CDK stack defaults to **paid execution disabled**. Configure and validate th
 
 ## Build another agent
 
-The `packages/scout` directory is a separately reusable research implementation, derived from revision `c9b673c` of the MIT-licensed [Research Scout](https://github.com/nagasatyadheerajanumala/research-scout). `server/core.mjs` adds owned runs, events, and execution limits. Add a versioned input contract, bounded runner, tool allowlist, evaluator, tests, and documentation before exposing another agent. Each agent supplies its own task-specific workspace and artifacts through `src/agents/`; identity, per-agent history and the bounded run envelope are shared. Catalog entries and interface plans alone are not working agents.
+The `packages/scout` directory is a separately reusable research implementation, derived from revision `c9b673c` of the MIT-licensed [Research Scout](https://github.com/nagasatyadheerajanumala/research-scout). `server/core.mjs` adds owned runs, events, and execution limits. Add a versioned input contract, bounded runner, tool allowlist, evaluator, tests, and documentation before exposing another agent. Each agent supplies its own task-specific workspace and artifacts through `projects/`; identity, per-agent history and the bounded run envelope are shared. Catalog entries and interface plans alone are not working agents.
 
 Clone this repository using GitHub's template action or normal Git. Use your own accounts and model credentials. This project does not execute arbitrary user-uploaded code.
 

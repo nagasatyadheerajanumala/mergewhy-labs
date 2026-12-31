@@ -1,6 +1,6 @@
-import { EvalLab } from "./agents/eval.jsx";
-import { RetrievalLab } from "./agents/retrieval.jsx";
-import { ActionReview } from "./agents/action-review.jsx";
+import { EvalLab } from "../projects/agent-eval-lab/eval.jsx";
+import { RetrievalLab } from "../projects/retrieval-lab/retrieval.jsx";
+import { ActionReview } from "../projects/action-review/action-review.jsx";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Search,
@@ -22,7 +22,7 @@ import {
   validateAttachments,
 } from "../shared/contracts.mjs";
 import "./workspace.css";
-import { ResearchTurn, Status } from "./agents/research.jsx";
+import { ResearchTurn, Status } from "../projects/research-scout/research.jsx";
 import { PlannedWorkspace } from "./agents/planned.jsx";
 const active = (r) => r && ["queued", "running"].includes(r.status);
 const date = (n) =>

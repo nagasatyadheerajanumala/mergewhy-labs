@@ -1,0 +1,142 @@
+[
+  {
+    "fault": "none",
+    "policy": "stop",
+    "fired": false,
+    "attempts": 1,
+    "writes": 1,
+    "result": "confirmed",
+    "revision": 1,
+    "task": "done",
+    "trace": [
+      "saved complete"
+    ]
+  },
+  {
+    "fault": "none",
+    "policy": "reconcile",
+    "fired": false,
+    "attempts": 1,
+    "writes": 1,
+    "result": "confirmed",
+    "revision": 1,
+    "task": "done",
+    "trace": [
+      "saved complete"
+    ]
+  },
+  {
+    "fault": "before",
+    "policy": "stop",
+    "fired": true,
+    "attempts": 1,
+    "writes": 0,
+    "result": "timeout",
+    "revision": 0,
+    "task": "in_progress",
+    "trace": [
+      "lost request"
+    ]
+  },
+  {
+    "fault": "before",
+    "policy": "reconcile",
+    "fired": true,
+    "attempts": 2,
+    "writes": 1,
+    "result": "confirmed",
+    "revision": 1,
+    "task": "done",
+    "trace": [
+      "lost request",
+      "read approved",
+      "saved complete"
+    ]
+  },
+  {
+    "fault": "after",
+    "policy": "stop",
+    "fired": true,
+    "attempts": 1,
+    "writes": 1,
+    "result": "timeout",
+    "revision": 1,
+    "task": "done",
+    "trace": [
+      "saved complete",
+      "lost response"
+    ]
+  },
+  {
+    "fault": "after",
+    "policy": "reconcile",
+    "fired": true,
+    "attempts": 1,
+    "writes": 1,
+    "result": "confirmed",
+    "revision": 1,
+    "task": "done",
+    "trace": [
+      "saved complete",
+      "lost response",
+      "read complete"
+    ]
+  },
+  {
+    "fault": "revoked",
+    "policy": "stop",
+    "fired": true,
+    "attempts": 1,
+    "writes": 0,
+    "result": "blocked",
+    "revision": 0,
+    "task": "in_progress",
+    "trace": [
+      "saved awaiting_approval",
+      "conflict"
+    ]
+  },
+  {
+    "fault": "revoked",
+    "policy": "reconcile",
+    "fired": true,
+    "attempts": 1,
+    "writes": 0,
+    "result": "blocked",
+    "revision": 0,
+    "task": "in_progress",
+    "trace": [
+      "saved awaiting_approval",
+      "conflict"
+    ]
+  },
+  {
+    "fault": "revoked-in-flight",
+    "policy": "stop",
+    "fired": true,
+    "attempts": 1,
+    "writes": 0,
+    "result": "timeout",
+    "revision": 0,
+    "task": "in_progress",
+    "trace": [
+      "lost request",
+      "saved awaiting_approval"
+    ]
+  },
+  {
+    "fault": "revoked-in-flight",
+    "policy": "reconcile",
+    "fired": true,
+    "attempts": 1,
+    "writes": 0,
+    "result": "blocked",
+    "revision": 0,
+    "task": "in_progress",
+    "trace": [
+      "lost request",
+      "saved awaiting_approval",
+      "read awaiting_approval"
+    ]
+  }
+]
