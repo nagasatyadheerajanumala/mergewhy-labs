@@ -15,7 +15,7 @@ Run commands from the repository root with Node 24+. The [local setup](#run-loca
 - [Retrieval Lab](projects/retrieval-lab/)
 - [Agent Eval Lab](projects/agent-eval-lab/)
 - [Gully Cricket](projects/gully-cricket/)
-- [Reliability Lab — offline replay prototype](projects/reliability-lab/) · `node projects/reliability-lab/demo.mjs`
+- [Reliability Lab — interactive fault injection and replay](projects/reliability-lab/) · `node projects/reliability-lab/demo.mjs`
 
 ## Run locally
 

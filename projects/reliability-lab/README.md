@@ -2,6 +2,10 @@
 
 A timeout tells you what the caller saw. Can you work out whether the action committed, and whether it is still authorized?
 
+Run `npm ci` and `npm run build`, then `npx vite preview --port 4198` and open [the dashboard](http://127.0.0.1:4198/reliability.html). Try Lost response, rewind to Timeout, then fork. Compare the two clients’ conclusions against the board. Switch to Lost request and look for the extra attempt. History keeps the last 12 scenario selections in this browser. Export JSON to keep the snapshots.
+
+For the browser test, install Playwright locally with `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium`. With preview running, run `node scripts/reliability-smoke.cjs` from the repository root.
+
 From the repository root with Node 24, no install, account or keys required:
 
 ```sh

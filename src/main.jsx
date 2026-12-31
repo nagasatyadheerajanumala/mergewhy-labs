@@ -123,7 +123,9 @@ function Lab({
                   Explore how agents work—and where they break.
                 </p>
                 <div className="hero-actions">
-                  <a className="button" href="/scout-demo.html">Try the Scout demo</a>
+                  <a className="button" href="/scout-demo.html">
+                    Try the Scout demo
+                  </a>
                   <button className="button accent" onClick={openLab}>
                     Open the workbench <Play size={15} />
                   </button>
@@ -200,6 +202,27 @@ function Lab({
                 </span>
               </div>
               <div className="agent-grid">
+                <article className="agent-card">
+                  <div className="card-top">
+                    <div className="agent-icon">
+                      <GitBranch />
+                    </div>
+                    <span className="pill">No sign-in</span>
+                  </div>
+                  <div className="card-type">Reliability / simulation</div>
+                  <h3>Reliability Lab</h3>
+                  <p>
+                    Lose a reply, rewind the incident and compare recovery
+                    strategies on a private simulated board.
+                  </p>
+                  <div className="tags">
+                    <span>Fault injection</span>
+                    <span>Time travel</span>
+                  </div>
+                  <a className="card-link" href="/reliability.html">
+                    Open Reliability Lab <ChevronRight size={18} />
+                  </a>
+                </article>
                 <article className="agent-card featured">
                   <div className="card-top">
                     <div className="agent-icon">
@@ -306,14 +329,25 @@ function Lab({
                 </article>
                 <article className="agent-card" id="gully-cricket">
                   <div className="card-top">
-                    <div className="agent-icon"><ChartNoAxesCombined /></div>
+                    <div className="agent-icon">
+                      <ChartNoAxesCombined />
+                    </div>
                     <span className="pill">No sign-in</span>
                   </div>
                   <div className="card-type">Sports / predictive modeling</div>
                   <h3>Gully Cricket</h3>
-                  <p>South Africa need 30 off 30. Change the next over, replay the 2024 final and inspect how the chase forecast responds.</p>
-                  <div className="tags"><span>In-browser ML</span><span>Replay</span><span>Model evaluation</span></div>
-                  <a className="card-link" href="/gully.html">Try Chase Lab <ChevronRight size={18} /></a>
+                  <p>
+                    South Africa need 30 off 30. Change the next over, replay
+                    the 2024 final and inspect how the chase forecast responds.
+                  </p>
+                  <div className="tags">
+                    <span>In-browser ML</span>
+                    <span>Replay</span>
+                    <span>Model evaluation</span>
+                  </div>
+                  <a className="card-link" href="/gully.html">
+                    Try Chase Lab <ChevronRight size={18} />
+                  </a>
                 </article>
               </div>
             </section>

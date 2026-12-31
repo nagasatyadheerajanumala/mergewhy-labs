@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkpoint, branch } from "../projects/reliability-lab/experiment.mjs";
+import {
+  checkpoint,
+  branch,
+  simulate,
+} from "../projects/reliability-lab/experiment.mjs";
 for (const [fault, policy, writes, result, attempts] of [
   ["none", "stop", 1, "confirmed", 1],
   ["none", "reconcile", 1, "confirmed", 1],
@@ -24,4 +28,25 @@ for (const [fault, policy, writes, result, attempts] of [
     assert.equal(r.task, writes ? "done" : "in_progress");
     assert.equal(r.result, result);
     assert.equal(r.attempts, attempts);
+  });
+for (const fault of ["before", "after", "revoked-in-flight"])
+  test("Fork from timeout: " + fault, async () => {
+    const start = await checkpoint();
+    const baseline = await simulate(start, fault, "stop");
+    const original = structuredClone(baseline);
+    const frame = baseline.frames[2];
+    const fork = await simulate(start, fault, "reconcile", frame);
+    const full = await simulate(start, fault, "reconcile");
+    assert.deepEqual(fork.outcome, full.outcome);
+    assert.equal(fork.frames[0].label, "Read back");
+    assert.equal(fork.frames[0].writes, fault === "after" ? 1 : 0);
+    assert.deepEqual(baseline, original);
+    await assert.rejects(
+      simulate(start, "none", "reconcile", frame),
+      /Invalid recovery checkpoint/,
+    );
+    await assert.rejects(
+      simulate(start, fault, "reconcile", baseline.frames[0]),
+      /Invalid recovery checkpoint/,
+    );
   });

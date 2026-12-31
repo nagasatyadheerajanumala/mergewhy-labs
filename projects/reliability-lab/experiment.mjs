@@ -27,6 +27,19 @@ export async function checkpoint() {
 
 // Only the sandbox adapter knows ground truth. The client sees delivery or timeout.
 export async function branch(snapshot, fault, policy) {
+  return (await simulate(snapshot, fault, policy)).outcome;
+}
+
+// A timeout fork resumes from a private copy of the recorded board and request.
+export async function simulate(snapshot, fault, policy, resume = null) {
+  if (
+    resume &&
+    (resume.fault !== fault ||
+      resume.observed !== "timeout" ||
+      snapshot.state.proposal.digest !== resume.request.digest ||
+      snapshot.version !== resume.request.version)
+  )
+    throw Error("Invalid recovery checkpoint");
   if (
     !["none", "before", "after", "revoked", "revoked-in-flight"].includes(
       fault,
@@ -38,6 +51,21 @@ export async function branch(snapshot, fault, policy) {
     fired = false,
     attempts = 0;
   const trace = [];
+  const frames = [];
+  function record(label, observed, note) {
+    frames.push({
+      label,
+      observed,
+      note,
+      fault,
+      request: { ...req },
+      board: structuredClone(saved),
+      fired,
+      attempts,
+      trace: [...trace],
+      writes: saved.events.filter((e) => e.stage === "execute").length,
+    });
+  }
   const store = {
     async compareAndSwap(old, next) {
       if (saved.version !== old.version) return false;
@@ -50,7 +78,24 @@ export async function branch(snapshot, fault, policy) {
     version: snapshot.version,
     digest: snapshot.state.proposal.digest,
   };
-  if (fault === "revoked") {
+  if (resume) {
+    saved = structuredClone(resume.board);
+    fired = resume.fired;
+    attempts = resume.attempts;
+    trace.push(...resume.trace);
+  } else {
+    record(
+      "Approved",
+      "approved",
+      "The owner approved closing TASK-102 at board revision 0.",
+    );
+    record(
+      "Dispatch",
+      "pending",
+      "The client sends the approved change with its original version and digest.",
+    );
+  }
+  if (!resume && fault === "revoked") {
     await decideAction(store, saved, "permission", {
       version: saved.version,
       allowed: false,
@@ -87,10 +132,35 @@ export async function branch(snapshot, fault, policy) {
     }
     return "confirmed";
   }
-  let result = await send();
+  let result = resume ? "timeout" : await send();
+  if (!resume)
+    record(
+      result === "timeout"
+        ? "Timeout"
+        : result === "blocked"
+          ? "Denied"
+          : "Receipt",
+      result,
+      {
+        before:
+          "The request never reached the board. The client only sees a timeout.",
+        after:
+          "The board committed the change. The reply disappeared before the client received it.",
+        "revoked-in-flight":
+          "The request was lost and permission was revoked before recovery.",
+        revoked:
+          "Permission was removed after approval. Execution returned a conflict.",
+        none: "The board saved one change and returned its receipt.",
+      }[fault],
+    );
   if (result === "timeout" && policy === "reconcile") {
     const read = structuredClone(saved);
     trace.push("read " + read.status);
+    record(
+      "Read back",
+      "checking",
+      "The client reads the saved review and checks the receipt, permission and version.",
+    );
     if (
       read.status === "complete" &&
       read.events.some(
@@ -105,21 +175,49 @@ export async function branch(snapshot, fault, policy) {
       read.status === "approved" &&
       read.version === req.version &&
       read.state.proposal.digest === req.digest
-    )
+    ) {
+      record(
+        "Retry",
+        "retrying",
+        "Approval and version are unchanged. Retry once with the same request.",
+      );
       result = await send();
-    else if (!read.state.canExecute) result = "blocked";
+    } else if (!read.state.canExecute) result = "blocked";
     else result = "unresolved";
   }
   const writes = saved.events.filter((e) => e.stage === "execute").length;
-  return {
-    fault,
-    policy,
-    fired,
-    attempts,
-    writes,
+  record(
+    {
+      timeout: "Stopped",
+      blocked: "Blocked",
+      confirmed: "Confirmed",
+      unresolved: "Unresolved",
+    }[result],
     result,
-    revision: saved.state.boardRevision,
-    task: saved.state.tasks.find((t) => t.id === "TASK-102").status,
-    trace,
+    result === "timeout"
+      ? "The client stopped without knowing whether the write succeeded."
+      : result === "blocked"
+        ? "No write was authorized. Fresh approval is required."
+        : result === "unresolved"
+          ? "The saved state is inconclusive. Escalate to a reviewer."
+          : attempts > 1
+            ? "One retry completed the task. The board changed once."
+            : fault === "after"
+              ? "The receipt matches the original request. No retry was needed."
+              : "The approved change was confirmed.",
+  );
+  return {
+    frames,
+    outcome: {
+      fault,
+      policy,
+      fired,
+      attempts,
+      writes,
+      result,
+      revision: saved.state.boardRevision,
+      task: saved.state.tasks.find((t) => t.id === "TASK-102").status,
+      trace,
+    },
   };
 }
